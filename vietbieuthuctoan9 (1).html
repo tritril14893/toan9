@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nông Trại Toán Học 2D - Bản Tối Thượng (Có Câu c Nâng Cao)</title>
+<style>
+  :root {
+    --font-scale: 1.08;
+    --green-main: #16a34a;
+    --green-dark: #14532d;
+    --amber-main: #f59e0b;
+    --amber-dark: #92400e;
+  }
+
+  * { box-sizing: border-box; font-family: 'Segoe UI', 'Comic Sans MS', Tahoma, sans-serif; }
+
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #bae6fd 0%, #dcfce7 100%);
+    min-height: 100vh; color: #0f172a;
+    font-size: calc(19px * var(--font-scale));
+    overflow-x: hidden;
+  }
+
+  /* ==================== 1. MÀN HÌNH MỞ ĐẦU (SPLASH LOBBY) ==================== */
+  #splash-screen {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 20px; position: relative;
+    background: radial-gradient(circle at center, #fef9c3 0%, #bae6fd 55%, #86efac 100%);
+  }
+  .clouds-decor {
+    font-size: 52px; margin-bottom: 10px; user-select: none;
+    animation: floatAnim 3.5s ease-in-out infinite;
+  }
+  @keyframes floatAnim {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  .splash-card {
+    background: rgba(255, 255, 255, 0.95); padding: 38px 50px;
+    border-radius: 36px; border: 6px solid #4ade80;
+    box-shadow: 0 14px 0 #16a34a, 0 25px 40px rgba(0,0,0,0.15);
+    max-width: 820px; width: 100%;
+  }
+  .splash-title {
+    margin: 0 0 10px 0; font-size: calc(38px * var(--font-scale));
+    color: #15803d; text-shadow: 2px 2px 0 #bbf7d0; font-weight: 900;
+  }
+  .splash-sub {
+    margin: 0 0 22px 0; font-size: calc(20px * var(--font-scale));
+    color: #475569; font-weight: 700;
+  }
+  .current-mode-pill {
+    display: inline-block; background: #fef3c7; color: #b45309;
+    border: 2px dashed #f59e0b; padding: 8px 20px; border-radius: 999px;
+    font-size: calc(17px * var(--font-scale)); font-weight: 800; margin-bottom: 24px;
+  }
+  .btn-start-big {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: white; border: 4px solid #fde68a;
+    padding: 16px 46px; border-radius: 999px;
+    font-size: calc(26px * var(--font-scale)); font-weight: 900;
+    cursor: pointer; box-shadow: 0 8px 0 #92400e, 0 15px 25px rgba(0,0,0,0.2);
+    transition: 0.15s;
+  }
+  .btn-start-big:hover { transform: scale(1.03); }
+  .btn-start-big:active { transform: translateY(5px); box-shadow: 0 3px 0 #92400e; }
+
+  /* ==================== 2. THANH CÔNG CỤ TÀNG HÌNH GÓC TRÊN ==================== */
+  .stealth-top-bar {
+    position: fixed; top: 10px; right: 14px; z-index: 100;
+    display: flex; gap: 6px; align-items: center;
+    opacity: 0.2; transition: opacity 0.25s ease;
+  }
+  .stealth-top-bar:hover { opacity: 1; }
+  .btn-ghost {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid #94a3b8; background: rgba(255,255,255,0.88);
+    color: #475569; font-size: 15px; font-weight: 800;
+    cursor: pointer; display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08); transition: 0.15s;
+  }
+  .btn-ghost:hover { background: #ffffff; color: #0f172a; transform: scale(1.1); }
+
+  /* ==================== 3. MÀN HÌNH SÂN KHẤU BÀI GIẢNG ==================== */
+  #stage-screen {
+    display: none; padding: 18px 26px; max-width: 1500px; margin: 0 auto;
+  }
+  .stage-grid {
+    display: grid; grid-template-columns: 600px 1fr; gap: 24px; align-items: start;
+  }
+  @media (max-width: 1180px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .visual-stage {
+    background: #ffffff; padding: 16px; border-radius: 26px;
+    border: 5px solid #86efac;
+    box-shadow: 0 10px 0 #22c55e, 0 15px 30px rgba(0,0,0,0.1);
+    position: relative; position: sticky; top: 18px;
+  }
+  canvas {
+    border: 3px solid #7dd3fc; border-radius: 18px;
+    background: #f0fdf4; width: 100%; height: auto; display: block;
+  }
+
+  .stealth-canvas-dot {
+    position: absolute; bottom: 26px; right: 26px;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid #cbd5e1; background: rgba(255,255,255,0.65);
+    color: #64748b; font-size: 13px; cursor: pointer;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0.22; transition: 0.2s;
+  }
+  .stealth-canvas-dot:hover { opacity: 1; background: #fce7f3; color: #be185d; border-color: #f472b6; transform: scale(1.15); }
+  .stealth-canvas-dot.active { opacity: 0.85; background: #fce7f3; color: #be185d; }
+
+  .board-stage {
+    background: #ffffff; padding: 22px 26px; border-radius: 26px;
+    border: 5px solid #93c5fd;
+    box-shadow: 0 10px 0 #3b82f6, 0 15px 30px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .problem-banner {
+    background: #fffbeb; border-left: 8px solid #f59e0b;
+    padding: 16px 20px; border-radius: 14px;
+    font-size: calc(20px * var(--font-scale)); line-height: 1.5;
+  }
+
+  /* Dòng từng bước giải với chấm nút nhỏ tinh tế */
+  .step-card {
+    background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px;
+    padding: 12px 18px; transition: 0.2s;
+  }
+  .step-card.adv-card {
+    background: #fdf2f8; border-color: #fbcfe8;
+  }
+  .step-header {
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; user-select: none;
+  }
+  .step-title {
+    font-size: calc(19.5px * var(--font-scale)); font-weight: 800; color: #334155;
+  }
+  .adv-card .step-title { color: #9d174d; }
+
+  .micro-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1.5px solid #cbd5e1; background: transparent;
+    color: #94a3b8; font-size: 11px; font-weight: 700;
+    display: inline-flex; justify-content: center; align-items: center;
+    opacity: 0.2; transition: 0.2s; cursor: pointer; flex-shrink: 0;
+  }
+  .step-header:hover .micro-dot, .micro-dot:hover {
+    opacity: 0.95; background: #e2e8f0; color: #0f172a;
+  }
+  .micro-dot.open {
+    background: #dcfce7; border-color: #86efac; color: #15803d; opacity: 0.45;
+  }
+
+  .step-content {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1.5px dashed #cbd5e1;
+    font-size: calc(20px * var(--font-scale)); color: #0f172a;
+    line-height: 1.6;
+  }
+  .step-content.show { display: block; }
+
+  .hl-math {
+    background: #fef3c7; color: #92400e; padding: 2px 9px;
+    border-radius: 7px; font-weight: 900; border: 1.5px solid #fde68a;
+  }
+  .hl-ans {
+    background: #dcfce7; color: #166534; padding: 3px 12px;
+    border-radius: 9px; font-weight: 900; border: 2px solid #4ade80;
+  }
+
+  /* ==================== 4. MODAL BÁNH RĂNG CÀI ĐẶT ==================== */
+  #settings-modal {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px); z-index: 200;
+    display: none; justify-content: center; align-items: center; padding: 15px;
+  }
+  #settings-modal.open { display: flex; }
+
+  .modal-box {
+    background: #ffffff; width: 100%; max-width: 900px;
+    border-radius: 24px; border: 4px solid #38bdf8;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    overflow: hidden; max-height: 94vh; display: flex; flex-direction: column;
+  }
+  .modal-head {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    color: white; padding: 14px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h2 { margin: 0; font-size: 20px; }
+  .btn-close-modal {
+    background: rgba(255,255,255,0.2); color: white; border: none;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 17px;
+    font-weight: bold; cursor: pointer;
+  }
+  .modal-body {
+    padding: 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    font-size: 15.5px;
+  }
+
+  .mode-selector {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px;
+  }
+  .mode-card {
+    padding: 10px 8px; border: 2px solid #cbd5e1; border-radius: 12px;
+    background: #f8fafc; cursor: pointer; text-align: center;
+    font-weight: 800; font-size: 14px; color: #334155; transition: 0.15s;
+  }
+  .mode-card:hover { background: #e2e8f0; }
+  .mode-card.active {
+    background: #fef3c7; border-color: #f59e0b; color: #92400e;
+    box-shadow: 0 3px 0 #f59e0b;
+  }
+
+  .config-section {
+    background: #f1f5f9; padding: 14px; border-radius: 14px; border: 1px solid #cbd5e1;
+  }
+  .config-section-title {
+    font-weight: 900; color: #0f172a; margin-bottom: 10px; font-size: 15.5px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .config-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px;
+  }
+  .cfg-field {
+    background: white; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 4px;
+  }
+  .cfg-field label { font-weight: 800; font-size: 13.5px; color: #334155; }
+  .cfg-field input[type="text"], .cfg-field input[type="number"], .cfg-field select {
+    padding: 6px 8px; border: 2px solid #94a3b8; border-radius: 7px;
+    font-size: 15px; font-weight: 800; color: #0f172a; width: 100%;
+  }
+  .cfg-hint { font-size: 11.5px; color: #64748b; }
+
+  .preset-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn-chip {
+    padding: 5px 11px; border-radius: 999px; border: 1.5px solid #0284c7;
+    background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .btn-chip:hover { background: #0284c7; color: white; }
+  .btn-chip.pink { border-color: #db2777; background: #fce7f3; color: #be185d; }
+  .btn-chip.pink:hover { background: #db2777; color: white; }
+
+  .modal-foot {
+    padding: 12px 24px; background: #f8fafc; border-top: 2px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .btn-apply {
+    background: #16a34a; color: white; border: none;
+    padding: 11px 26px; border-radius: 12px; font-size: 17px;
+    font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #15803d;
+  }
+  .btn-apply:hover { background: #15803d; }
+
+  /* Trạm Câu Hỏi */
+  .quiz-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .quiz-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px 20px; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  @media (max-width: 768px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .q-opt {
+    padding: 11px 15px; font-size: calc(18px * var(--font-scale)); font-weight: 700;
+    border: 2px solid #cbd5e1; border-radius: 10px; background: white;
+    cursor: pointer; text-align: left;
+  }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+</style>
+</head>
+<body>
+
+<!-- THANH ĐIỀU KHIỂN TÀNG HÌNH GÓC PHẢI TRÊN -->
+<div class="stealth-top-bar" title="Thanh điều khiển dành cho Giáo viên">
+  <button class="btn-ghost" onclick="goHome()" title="Về màn hình mở đầu">🏠</button>
+  <button class="btn-ghost" onclick="changeFont(-0.07)" title="Thu nhỏ chữ">A-</button>
+  <button class="btn-ghost" onclick="changeFont(0.07)" title="Phóng to chữ">A+</button>
+  <button class="btn-ghost" onclick="openSettings()" title="Cài đặt Dạng toán, Ẩn số & Câu c nâng cao (Phím S)">⚙️</button>
+</div>
+
+<!-- 1. MÀN HÌNH MỞ ĐẦU (LOBBY) -->
+<div id="splash-screen">
+  <div class="clouds-decor">☁️ 🌻 🏡 🥬 🌷 ☁️</div>
+  <div class="splash-card">
+    <h1 class="splash-title">NÔNG TRẠI TOÁN HỌC 2D</h1>
+    <p class="splash-sub">Chuyên đề: Bài Toán Khu Vườn, Lối Đi & Giải Phương Trình Tìm x</p>
+    <div id="splash-summary" class="current-mode-pill"></div>
+    <br>
+    <button class="btn-start-big" onclick="startLesson()">▶ BẮT ĐẦU BÀI HỌC</button>
+    <p style="margin: 16px 0 0 0; font-size: 13.5px; color: #94a3b8;">
+      (Giáo viên bấm vào biểu tượng ⚙️ ở góc phải trên cùng hoặc nhấn phím <b>S</b> để tùy chỉnh biểu thức chiều dài, chiều rộng và bật Câu c nâng cao)
+    </p>
+  </div>
+</div>
+
+<!-- 2. MÀN HÌNH SÂN KHẤU BÀI GIẢNG -->
+<div id="stage-screen">
+  <div id="stage-content"></div>
+</div>
+
+<!-- 3. HỘP THOẠI BÁNH RĂNG CÀI ĐẶT -->
+<div id="settings-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>⚙️ CÀI ĐẶT BÀI TOÁN, BIỂU THỨC ẨN & CÂU C NÂNG CAO</h2>
+      <button class="btn-close-modal" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div>
+        <label style="font-weight:900; display:block; margin-bottom:6px; color:#0369a1;">
+          1. CHỌN DẠNG TOÁN TRÌNH CHIẾU:
+        </label>
+        <div class="mode-selector">
+          <div class="mode-card" id="mc-1" onclick="selectModeInModal(1)">🥬 Dạng 1<br>Lối đi chữ L</div>
+          <div class="mode-card" id="mc-2" onclick="selectModeInModal(2)">🌷 Dạng 2<br>Lối đi 4 phía</div>
+          <div class="mode-card" id="mc-3" onclick="selectModeInModal(3)">➕ Dạng 3<br>Lối đi dấu cộng</div>
+          <div class="mode-card" id="mc-4" onclick="selectModeInModal(4)">▱ Dạng 4<br>Hình bình hành</div>
+          <div class="mode-card" id="mc-5" onclick="selectModeInModal(5)">⛲ Dạng 5<br>Bồn hoa tròn</div>
+          <div class="mode-card" id="mc-6" onclick="selectModeInModal(6)">🏆 Dạng 6<br>Câu hỏi củng cố</div>
+        </div>
+      </div>
+
+      <div class="preset-bar" id="modal-presets"></div>
+
+      <!-- Khu vực nhập biểu thức Chiều dài, Chiều rộng, Lối đi -->
+      <div id="modal-main-config"></div>
+
+      <div style="background:#f0fdf4; border:1.5px solid #86efac; padding:8px 12px; border-radius:10px; font-size:13.5px; color:#166534;">
+        💡 <b>Phím tắt kín đáo trên lớp:</b> Nhấn phím <b>1, 2, 3, 4</b> để hiện lần lượt Bước 1, Câu a, Câu b, Câu c | Nhấn phím <b>0</b> để ẩn lại toàn bộ | Nhấn phím <b>G</b> để chạy hiệu ứng tách/ghép mảnh vườn | Nhấn phím <b>S</b> để mở bảng cài đặt này.
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-chip" onclick="closeSettings()" style="border-color:#64748b; color:#475569; background:white;">Đóng</button>
+      <button class="btn-apply" onclick="applyAndStart()">🚀 ÁP DỤNG & HIỂN THỊ BÀI HỌC</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let fontScale = 1.08;
+let activeMode = 1;
+let animActive = false;
+
+/*
+  Cấu trúc dữ liệu linh hoạt:
+  - exprL: Biểu thức chiều dài khu vườn (có thể là số "15" hoặc biểu thức chứa ẩn "x + 5", "2x", "a"...)
+  - exprW: Biểu thức chiều rộng khu vườn (có thể là số "10" hoặc biểu thức chứa ẩn "x", "b"...)
+  - exprP1: Biểu thức độ rộng lối đi 1 / bán kính bồn hoa (ví dụ: "x", "2", "r"...)
+  - exprP2: Biểu thức độ rộng lối đi 2 (dành cho chữ L hoặc dấu cộng, ví dụ: "x", "x + 2", "y"...)
+  - varName: Tên biến chính cần thay số ở câu b và giải tìm ở câu c (mặc định 'x')
+  - valB: Giá trị biến ở câu b (ví dụ x = 2)
+  - enableC: Bật/tắt Câu c nâng cao
+  - cType: 'garden' (Cho diện tích phần trồng cây/cỏ/rau) hoặc 'path' (Cho diện tích lối đi / bồn hoa)
+  - targetValC: Giá trị nghiệm x mong muốn ở câu c (hệ thống tự suy ra diện tích đề cho để nghiệm luôn đẹp!)
+  - targetAreaC: Diện tích cho trước ở câu c
+*/
+const cfg = {
+  1: {
+    name: 'Lối đi chữ L',
+    exprL: '15', exprW: '10', exprP1: 'x', exprP2: 'x',
+    varName: 'x', valB: 2,
+    enableC: true, cType: 'garden', targetValC: 2.5, targetAreaC: 93.75
+  },
+  2: {
+    name: 'Lối đi 4 phía',
+    exprL: '50', exprW: '35', exprP1: 'x', exprP2: 'x',
+    varName: 'x', valB: 2,
+    enableC: true, cType: 'garden', targetValC: 2.5, targetAreaC: 1350
+  },
+  3: {
+    name: 'Lối đi dấu cộng (+)',
+    exprL: '30', exprW: '20', exprP1: 'x', exprP2: 'x',
+    varName: 'x', valB: 2,
+    enableC: true, cType: 'garden', targetValC: 1.5, targetAreaC: 527.25
+  },
+  4: {
+    name: 'Lối đi Hình bình hành',
+    exprL: '25', exprW: '15', exprP1: 'x', exprP2: 'x',
+    varName: 'x', valB: 3,
+    enableC: true, cType: 'garden', targetValC: 2.4, targetAreaC: 339
+  },
+  5: {
+    name: 'Bồn hoa Hình tròn',
+    exprL: '20', exprW: '14', exprP1: 'x', exprP2: 'x', count: 1,
+    varName: 'x', valB: 3,
+    enableC: true, cType: 'garden', targetValC: 2.5, targetAreaC: 260.375
+  },
+  6: { name: 'Trạm Câu hỏi củng cố' }
+};
+
+/* ==================== BỘ XỬ LÝ BIỂU THỨC ĐẠI SỐ BẬC NHẤT a*x + b ==================== */
+// Phân tích chuỗi dạng "15", "x", "2x", "x + 5", "2x - 3", "14 - x" theo biến v (mặc định 'x')
+function parseLin(str, v = 'x') {
+  let s = String(str).replace(/\s+/g, '').replace(/,/g, '.');
+  if (!s) return { a: 0, b: 0, raw: '0', valid: true };
+
+  // Nếu chỉ là một số thuần túy
+  if (!isNaN(Number(s))) {
+    return { a: 0, b: Number(s), raw: s, valid: true };
+  }
+
+  // Nếu không chứa biến v (ví dụ đặt chữ 'a' hoặc 'b' tổng quát)
+  if (!s.includes(v)) {
+    return { a: 0, b: 12, raw: str.trim(), symbolic: true, valid: true };
+  }
+
+  // Tách các hạng tử theo dấu + hoặc -
+  const terms = s.match(/[+-]?[^+-]+/g) || [];
+  let a = 0, b = 0;
+  for (let t of terms) {
+    if (t.includes(v)) {
+      let coefStr = t.replace(v, '').replace(/\*/g, '');
+      if (coefStr === '' || coefStr === '+') a += 1;
+      else if (coefStr === '-') a -= 1;
+      else a += Number(coefStr) || 0;
+    } else {
+      b += Number(t) || 0;
+    }
+  }
+  return { a, b, raw: str.trim(), valid: true };
+}
+
+// Định dạng lại biểu thức bậc nhất a*v + b đẹp chuẩn SGK
+function fmtLin(lin, v = 'x') {
+  if (lin.symbolic) return lin.raw;
+  const a = +(lin.a).toFixed(4);
+  const b = +(lin.b).toFixed(4);
+  if (a === 0) return `${b}`;
+
+  let xPart = '';
+  if (a === 1) xPart = `${v}`;
+  else if (a === -1) xPart = `-${v}`;
+  else xPart = `${a}${v}`;
+
+  if (b === 0) return xPart;
+
+  // Nếu a < 0 và b > 0, viết kiểu "15 - x" hoặc "50 - 2x" cho giống sách giáo khoa
+  if (a < 0 && b > 0) {
+    const absA = Math.abs(a);
+    const absPart = absA === 1 ? `${v}` : `${absA}${v}`;
+    return `${b} − ${absPart}`;
+  }
+
+  if (b > 0) return `${xPart} + ${b}`;
+  return `${xPart} − ${Math.abs(b)}`;
+}
+
+// Nhân hai nhị thức bậc nhất (a1*v + b1)*(a2*v + b2) = A*v^2 + B*v + C
+function mulLin(L1, L2, v = 'x') {
+  const A = +(L1.a * L2.a).toFixed(4);
+  const B = +(L1.a * L2.b + L1.b * L2.a).toFixed(4);
+  const C = +(L1.b * L2.b).toFixed(4);
+  return { A, B, C };
+}
+
+function fmtQuad(q, v = 'x') {
+  let parts = [];
+  if (q.A !== 0) {
+    if (q.A === 1) parts.push(`${v}²`);
+    else if (q.A === -1) parts.push(`-${v}²`);
+    else parts.push(`${q.A}${v}²`);
+  }
+  if (q.B !== 0) {
+    const absB = Math.abs(q.B);
+    const bStr = absB === 1 ? `${v}` : `${absB}${v}`;
+    if (parts.length === 0) parts.push(q.B < 0 ? `-${bStr}` : bStr);
+    else parts.push(q.B < 0 ? ` − ${bStr}` : ` + ${bStr}`);
+  }
+  if (q.C !== 0 || parts.length === 0) {
+    const absC = Math.abs(q.C);
+    if (parts.length === 0) parts.push(`${q.C}`);
+    else parts.push(q.C < 0 ? ` − ${absC}` : ` + ${absC}`);
+  }
+  return parts.join('');
+}
+
+function evalLin(lin, xVal) {
+  return +(lin.a * xVal + lin.b).toFixed(4);
+}
+
+// Tính toán toàn bộ các đại lượng của Dạng toán tại giá trị biến xVal
+function computeMetrics(mode, cObj, xVal) {
+  const v = cObj.varName || 'x';
+  const L = parseLin(cObj.exprL, v);
+  const W = parseLin(cObj.exprW, v);
+  const P1 = parseLin(cObj.exprP1, v);
+  const P2 = parseLin(cObj.exprP2, v);
+
+  const numL = Math.max(4, evalLin(L, xVal));
+  const numW = Math.max(4, evalLin(W, xVal));
+  const totalArea = +(numL * numW).toFixed(4);
+
+  if (mode === 1 || mode === 3) {
+    // Dạng 1 (Chữ L) và Dạng 3 (Dấu cộng): Dài bớt P2 (hoặc P1), Rộng bớt P1
+    const remLinL = { a: L.a - P2.a, b: L.b - P2.b };
+    const remLinW = { a: W.a - P1.a, b: W.b - P1.b };
+    const numRemL = +(evalLin(remLinL, xVal)).toFixed(4);
+    const numRemW = +(evalLin(remLinW, xVal)).toFixed(4);
+    const gardenArea = +(numRemL * numRemW).toFixed(4);
+    const pathArea = +(totalArea - gardenArea).toFixed(4);
+    const quadGarden = mulLin(remLinL, remLinW, v);
+    const quadTotal = mulLin(L, W, v);
+    const quadPath = {
+      A: +(quadTotal.A - quadGarden.A).toFixed(4),
+      B: +(quadTotal.B - quadGarden.B).toFixed(4),
+      C: +(quadTotal.C - quadGarden.C).toFixed(4)
+    };
+    return { L, W, P1, P2, remLinL, remLinW, numL, numW, numRemL, numRemW, totalArea, gardenArea, pathArea, quadGarden, quadPath };
+  }
+
+  if (mode === 2) {
+    // Dạng 2 (Lối đi 4 phía): Mỗi chiều bớt 2*P1
+    const remLinL = { a: L.a - 2 * P1.a, b: L.b - 2 * P1.b };
+    const remLinW = { a: W.a - 2 * P1.a, b: W.b - 2 * P1.b };
+    const numRemL = +(evalLin(remLinL, xVal)).toFixed(4);
+    const numRemW = +(evalLin(remLinW, xVal)).toFixed(4);
+    const gardenArea = +(numRemL * numRemW).toFixed(4);
+    const pathArea = +(totalArea - gardenArea).toFixed(4);
+    const quadGarden = mulLin(remLinL, remLinW, v);
+    const quadTotal = mulLin(L, W, v);
+    const quadPath = {
+      A: +(quadTotal.A - quadGarden.A).toFixed(4),
+      B: +(quadTotal.B - quadGarden.B).toFixed(4),
+      C: +(quadTotal.C - quadGarden.C).toFixed(4)
+    };
+    return { L, W, P1, remLinL, remLinW, numL, numW, numRemL, numRemW, totalArea, gardenArea, pathArea, quadGarden, quadPath };
+  }
+
+  if (mode === 4) {
+    // Dạng 4 (Hình bình hành): Chiều dài bớt P1, Chiều rộng giữ nguyên W
+    const remLinL = { a: L.a - P1.a, b: L.b - P1.b };
+    const remLinW = { a: W.a, b: W.b };
+    const numRemL = +(evalLin(remLinL, xVal)).toFixed(4);
+    const numRemW = +(evalLin(remLinW, xVal)).toFixed(4);
+    const gardenArea = +(numRemL * numRemW).toFixed(4);
+    const pathArea = +(totalArea - gardenArea).toFixed(4);
+    const quadGarden = mulLin(remLinL, remLinW, v);
+    const quadPath = mulLin(P1, W, v);
+    return { L, W, P1, remLinL, remLinW, numL, numW, numRemL, numRemW, totalArea, gardenArea, pathArea, quadGarden, quadPath };
+  }
+
+  if (mode === 5) {
+    // Dạng 5 (Bồn hoa hình tròn): Bán kính P1
+    const rNum = +(evalLin(P1, xVal)).toFixed(4);
+    const k = cObj.count || 1;
+    const pathArea = +(k * 3.14 * rNum * rNum).toFixed(4);
+    const gardenArea = +(totalArea - pathArea).toFixed(4);
+    return { L, W, P1, numL, numW, rNum, totalArea, gardenArea, pathArea };
+  }
+}
+
+function changeFont(delta) {
+  fontScale = Math.max(0.85, Math.min(1.45, fontScale + delta));
+  document.documentElement.style.setProperty('--font-scale', fontScale);
+}
+
+function updateSplashSummary() {
+  const el = document.getElementById('splash-summary');
+  if (!el) return;
+  const c = cfg[activeMode];
+  if (activeMode === 6) {
+    el.innerText = `Đang chọn: 🏆 Trạm Câu hỏi củng cố`;
+  } else {
+    el.innerText = `Đang chọn: Dạng ${activeMode} – ${c.name} (Dài: ${c.exprL}m, Rộng: ${c.exprW}m | ${c.enableC ? 'Có Câu c nâng cao' : 'Cơ bản a, b'})`;
+  }
+}
+
+function goHome() {
+  updateSplashSummary();
+  document.getElementById('stage-screen').style.display = 'none';
+  document.getElementById('splash-screen').style.display = 'flex';
+}
+
+function startLesson() {
+  animActive = false;
+  document.getElementById('splash-screen').style.display = 'none';
+  document.getElementById('stage-screen').style.display = 'block';
+  renderStage();
+}
+
+/* ==================== QUẢN LÝ MODAL CÀI ĐẶT & GỢI Ý SỐ THẬP PHÂN HỮU HẠN ==================== */
+function openSettings() {
+  document.getElementById('settings-modal').classList.add('open');
+  selectModeInModal(activeMode);
+}
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+function selectModeInModal(m) {
+  activeMode = m;
+  for (let i = 1; i <= 6; i++) {
+    document.getElementById(`mc-${i}`).classList.toggle('active', i === m);
+  }
+  renderModalConfig();
+}
+
+function renderModalConfig() {
+  const pBar = document.getElementById('modal-presets');
+  const mainBox = document.getElementById('modal-main-config');
+  const c = cfg[activeMode];
+
+  if (activeMode === 6) {
+    pBar.innerHTML = '';
+    mainBox.innerHTML = `<div class="config-section"><b>🏆 Chế độ Câu hỏi củng cố:</b> Gồm 4 câu hỏi trắc nghiệm khách quan kiểm tra nhanh toàn bộ chuyên đề.</div>`;
+    return;
+  }
+
+  // Các nút Đề mẫu nhanh (bao gồm cả đề có Chiều dài, Chiều rộng là ẩn x!)
+  if (activeMode === 1) {
+    pBar.innerHTML = `
+      <b>Đề mẫu:</b>
+      <button class="btn-chip" onclick="applyQuickPreset(1, '15', '10', 'x', 'x', 'x', 2, true, 'garden', 2.5)">Đề Ông Tư (15×10, lối đi x)</button>
+      <button class="btn-chip" onclick="applyQuickPreset(1, '14', '12', 'x', 'x+2', 'x', 2, true, 'garden', 2)">Bài 2.4 SGK Bác An (14×12, x và x+2)</button>
+      <button class="btn-chip pink" onclick="applyQuickPreset(1, 'x + 6', 'x', '2', '2', 'x', 10, true, 'garden', 12.5)">🌟 Vườn ẩn x (Dài x+6, Rộng x, lối đi 2m)</button>
+    `;
+  } else if (activeMode === 2) {
+    pBar.innerHTML = `
+      <b>Đề mẫu:</b>
+      <button class="btn-chip" onclick="applyQuickPreset(2, '50', '35', 'x', 'x', 'x', 2, true, 'garden', 2.5)">Đề Trồng Hoa (50×35, lối đi x)</button>
+      <button class="btn-chip" onclick="applyQuickPreset(2, '15', '15', 'x', 'x', 'x', 1, true, 'garden', 1.5)">Bài 4 SGK (Vuông 15×15, lối đi x)</button>
+      <button class="btn-chip pink" onclick="applyQuickPreset(2, '2x', 'x', '1', '1', 'x', 8, true, 'garden', 7.5)">🌟 Vườn ẩn x (Dài 2x, Rộng x, lối đi 1m)</button>
+    `;
+  } else if (activeMode === 3) {
+    pBar.innerHTML = `
+      <b>Đề mẫu:</b>
+      <button class="btn-chip" onclick="applyQuickPreset(3, '30', '20', 'x', 'x', 'x', 2, true, 'garden', 1.5)">Công viên (30×20, lối đi + rộng x)</button>
+      <button class="btn-chip pink" onclick="applyQuickPreset(3, 'x + 8', 'x', '2', '2', 'x', 12, true, 'garden', 10.5)">🌟 Vườn ẩn x (Dài x+8, Rộng x, lối đi 2m)</button>
+    `;
+  } else if (activeMode === 4) {
+    pBar.innerHTML = `
+      <b>Đề mẫu:</b>
+      <button class="btn-chip" onclick="applyQuickPreset(4, '25', '15', 'x', 'x', 'x', 3, true, 'garden', 2.4)">Vườn 25×15, đáy hình bình hành x</button>
+      <button class="btn-chip pink" onclick="applyQuickPreset(4, 'x + 5', '12', '2', '2', 'x', 10, true, 'garden', 11.5)">🌟 Vườn ẩn x (Dài x+5, Rộng 12, đáy 2m)</button>
+    `;
+  } else if (activeMode === 5) {
+    pBar.innerHTML = `
+      <b>Đề mẫu:</b>
+      <button class="btn-chip" onclick="applyQuickPreset(5, '20', '14', 'x', 'x', 'x', 3, true, 'garden', 2.5)">Vườn 20×14, bồn hoa bán kính x</button>
+      <button class="btn-chip pink" onclick="applyQuickPreset(5, '2x', 'x', '2', '2', 'x', 10, true, 'garden', 8.5)">🌟 Vườn ẩn x (Dài 2x, Rộng x, bồn hoa r=2m)</button>
+    `;
+  }
+
+  const showSecondPath = (activeMode === 1 || activeMode === 3);
+
+  mainBox.innerHTML = `
+    <div class="config-section">
+      <div class="config-section-title">
+        <span>2. KÍCH THƯỚC KHU VƯỜN & LỐI ĐI (Nhập số hoặc biểu thức chứa ẩn như: x, 2x, x+5, 15...):</span>
+      </div>
+      <div class="config-grid">
+        <div class="cfg-field">
+          <label>Chiều dài khu vườn (m):</label>
+          <input type="text" id="inp-exprL" value="${c.exprL}" oninput="syncModalLive()">
+          <span class="cfg-hint">VD: 15, 50, x + 6, 2x...</span>
+        </div>
+        <div class="cfg-field">
+          <label>Chiều rộng khu vườn (m):</label>
+          <input type="text" id="inp-exprW" value="${c.exprW}" oninput="syncModalLive()">
+          <span class="cfg-hint">VD: 10, 35, x, x - 2...</span>
+        </div>
+        <div class="cfg-field">
+          <label>${activeMode === 5 ? 'Bán kính bồn hoa tròn (m):' : 'Độ rộng lối đi 1 (m):'}</label>
+          <input type="text" id="inp-exprP1" value="${c.exprP1}" oninput="syncModalLive()">
+          <span class="cfg-hint">VD: x, 2, 1.5, r...</span>
+        </div>
+        ${showSecondPath ? `
+          <div class="cfg-field">
+            <label>Độ rộng lối đi nhánh 2 (m):</label>
+            <input type="text" id="inp-exprP2" value="${c.exprP2}" oninput="syncModalLive()">
+            <span class="cfg-hint">VD: x, x + 2, 3...</span>
+          </div>
+        ` : ''}
+        <div class="cfg-field">
+          <label>Ký hiệu chữ của Ẩn số chính:</label>
+          <input type="text" id="inp-varName" value="${c.varName}" oninput="syncModalLive()">
+          <span class="cfg-hint">Thường dùng: x, y, a, r</span>
+        </div>
+        <div class="cfg-field">
+          <label>Giá trị của ẩn ở Câu b (${c.varName} = ...):</label>
+          <input type="number" step="0.5" id="inp-valB" value="${c.valB}" oninput="syncModalLive()">
+          <span class="cfg-hint">Dùng để tính Câu b</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cấu hình Câu c nâng cao (Bài toán ngược tìm x) -->
+    <div class="config-section" style="background:#fdf2f8; border-color:#fbcfe8;">
+      <div class="config-section-title">
+        <label style="cursor:pointer; display:flex; align-items:center; gap:8px; color:#9d174d;">
+          <input type="checkbox" id="inp-enableC" ${c.enableC ? 'checked' : ''} onchange="syncModalLive()" style="width:18px; height:18px;">
+          <span>3. BẬT CÂU C NÂNG CAO (Cho trước diện tích → Giải phương trình tìm ngược lại ẩn ${c.varName})</span>
+        </label>
+      </div>
+
+      <div id="c-adv-controls" style="display:${c.enableC ? 'block' : 'none'};">
+        <div class="config-grid" style="margin-bottom:10px;">
+          <div class="cfg-field">
+            <label>Loại diện tích cho trước ở Câu c:</label>
+            <select id="inp-cType" onchange="syncModalLive()">
+              <option value="garden" ${c.cType === 'garden' ? 'selected' : ''}>Cho Diện tích phần Trồng cây / rau / cỏ</option>
+              <option value="path" ${c.cType === 'path' ? 'selected' : ''}>Cho Diện tích phần Lối đi / Bồn hoa</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label>Nghiệm ${c.varName} mục tiêu (Số thập phân hữu hạn):</label>
+            <input type="number" step="0.1" id="inp-targetValC" value="${c.targetValC}" oninput="onTargetRootChange(this.value)">
+            <span class="cfg-hint">Nhập nghiệm đẹp mong muốn</span>
+          </div>
+          <div class="cfg-field">
+            <label>⇒ Diện tích đề cho ở Câu c (m²):</label>
+            <input type="number" step="0.01" id="inp-targetAreaC" value="${c.targetAreaC}" oninput="c.targetAreaC=Number(this.value)">
+            <span class="cfg-hint">Tự động khớp để nghiệm đẹp!</span>
+          </div>
+        </div>
+
+        <!-- Thanh gợi ý các đáp án là số thập phân hữu hạn đẹp -->
+        <div class="preset-bar" id="finite-decimal-suggestions"></div>
+      </div>
+    </div>
+  `;
+
+  renderDecimalSuggestions();
+}
+
+function applyQuickPreset(mode, exprL, exprW, exprP1, exprP2, varName, valB, enableC, cType, targetValC) {
+  const c = cfg[mode];
+  c.exprL = exprL; c.exprW = exprW; c.exprP1 = exprP1; c.exprP2 = exprP2;
+  c.varName = varName; c.valB = valB; c.enableC = enableC; c.cType = cType;
+  c.targetValC = targetValC;
+  const m = computeMetrics(mode, c, targetValC);
+  c.targetAreaC = (cType === 'garden') ? m.gardenArea : m.pathArea;
+  renderModalConfig();
+}
+
+function syncModalLive() {
+  const c = cfg[activeMode];
+  c.exprL = document.getElementById('inp-exprL').value || '15';
+  c.exprW = document.getElementById('inp-exprW').value || '10';
+  c.exprP1 = document.getElementById('inp-exprP1').value || 'x';
+  const elP2 = document.getElementById('inp-exprP2');
+  c.exprP2 = elP2 ? (elP2.value || c.exprP1) : c.exprP1;
+  c.varName = (document.getElementById('inp-varName').value || 'x').trim();
+  c.valB = Number(document.getElementById('inp-valB').value) || 2;
+  c.enableC = document.getElementById('inp-enableC').checked;
+
+  const advBox = document.getElementById('c-adv-controls');
+  if (advBox) advBox.style.display = c.enableC ? 'block' : 'none';
+
+  const elType = document.getElementById('inp-cType');
+  if (elType) c.cType = elType.value;
+
+  onTargetRootChange(c.targetValC);
+  renderDecimalSuggestions();
+}
+
+function onTargetRootChange(val) {
+  const c = cfg[activeMode];
+  const root = Number(val) || 1;
+  c.targetValC = root;
+  const m = computeMetrics(activeMode, c, root);
+  c.targetAreaC = (c.cType === 'garden') ? m.gardenArea : m.pathArea;
+  const elArea = document.getElementById('inp-targetAreaC');
+  if (elArea) elArea.value = c.targetAreaC;
+}
+
+function pickSuggestedRoot(rVal) {
+  const elRoot = document.getElementById('inp-targetValC');
+  if (elRoot) elRoot.value = rVal;
+  onTargetRootChange(rVal);
+  renderDecimalSuggestions();
+}
+
+// Tạo danh sách các nút gợi ý đáp án số thập phân hữu hạn (VD: 1.2, 1.5, 2, 2.5, 3.5...)
+function renderDecimalSuggestions() {
+  const bar = document.getElementById('finite-decimal-suggestions');
+  if (!bar) return;
+  const c = cfg[activeMode];
+  const v = c.varName;
+
+  // Các ứng viên số thập phân hữu hạn & số nguyên đẹp
+  const candidates = [1, 1.2, 1.5, 1.8, 2, 2.4, 2.5, 3, 3.5, 4, 4.5, 5, 6.5, 7.5, 8.5, 10, 12.5];
+  let validList = [];
+
+  for (let cand of candidates) {
+    const m = computeMetrics(activeMode, c, cand);
+    if (m.numL > 0 && m.numW > 0 && m.gardenArea > 0 && m.pathArea > 0) {
+      if (activeMode <= 4 && (m.numRemL <= 0 || m.numRemW <= 0)) continue;
+      const areaVal = (c.cType === 'garden') ? m.gardenArea : m.pathArea;
+      validList.push({ root: cand, area: areaVal });
+    }
+    if (validList.length >= 7) break;
+  }
+
+  let html = `<b style="color:#9d174d; font-size:13px;">🎯 Gợi ý chọn nhanh đáp án ${v} là số thập phân hữu hạn:</b>`;
+  validList.forEach(item => {
+    const isSel = (item.root === c.targetValC);
+    html += `
+      <button type="button" class="btn-chip ${isSel ? 'pink' : ''}" onclick="pickSuggestedRoot(${item.root})">
+        ${v} = ${item.root} m (S = ${item.area} m²)
+      </button>
+    `;
+  });
+  bar.innerHTML = html;
+}
+
+function applyAndStart() {
+  closeSettings();
+  startLesson();
+}
+
+/* ==================== HIỂN THỊ BÀI GIẢNG TRÊN SÂN KHẤU ==================== */
+function toggleStep(idx) {
+  const body = document.getElementById(`step-body-${idx}`);
+  const dot = document.getElementById(`step-dot-${idx}`);
+  if (!body) return;
+  const isShow = body.classList.toggle('show');
+  if (dot) dot.classList.toggle('open', isShow);
+}
+
+function toggleAnimCanvas() {
+  animActive = !animActive;
+  const btn = document.getElementById('canvas-anim-dot');
+  if (btn) btn.classList.toggle('active', animActive);
+  drawStageCanvas();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (document.getElementById('settings-modal').classList.contains('open')) return;
+  if (['1', '2', '3', '4'].includes(e.key)) toggleStep(Number(e.key));
+  else if (e.key === '0') {
+    [1, 2, 3, 4].forEach(i => {
+      const b = document.getElementById(`step-body-${i}`);
+      const d = document.getElementById(`step-dot-${i}`);
+      if (b) b.classList.remove('show');
+      if (d) d.classList.remove('open');
+    });
+  } else if (e.key.toLowerCase() === 'g') toggleAnimCanvas();
+  else if (e.key.toLowerCase() === 's') openSettings();
+});
+
+function renderStage() {
+  const box = document.getElementById('stage-content');
+  if (activeMode === 6) {
+    renderQuizStage(box);
+    return;
+  }
+
+  const c = cfg[activeMode];
+  const data = buildLessonData(activeMode, c);
+
+  box.innerHTML = `
+    <div class="stage-grid">
+      <div class="visual-stage">
+        <canvas id="cv" width="580" height="450"></canvas>
+        ${activeMode <= 4 ? `
+          <button id="canvas-anim-dot" class="stealth-canvas-dot" onclick="toggleAnimCanvas()" title="Hiệu ứng tách/ghép hình trực quan (Phím G)">✂</button>
+        ` : ''}
+      </div>
+
+      <div class="board-stage">
+        <div class="problem-banner">${data.problemHTML}</div>
+
+        <div class="step-card">
+          <div class="step-header" onclick="toggleStep(1)" title="Bấm hoặc nhấn phím 1">
+            <span class="step-title">${data.s1Title}</span>
+            <span id="step-dot-1" class="micro-dot">1</span>
+          </div>
+          <div id="step-body-1" class="step-content">${data.s1Body}</div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-header" onclick="toggleStep(2)" title="Bấm hoặc nhấn phím 2">
+            <span class="step-title">${data.s2Title}</span>
+            <span id="step-dot-2" class="micro-dot">2</span>
+          </div>
+          <div id="step-body-2" class="step-content">${data.s2Body}</div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-header" onclick="toggleStep(3)" title="Bấm hoặc nhấn phím 3">
+            <span class="step-title">${data.s3Title}</span>
+            <span id="step-dot-3" class="micro-dot">3</span>
+          </div>
+          <div id="step-body-3" class="step-content">${data.s3Body}</div>
+        </div>
+
+        ${c.enableC ? `
+          <div class="step-card adv-card">
+            <div class="step-header" onclick="toggleStep(4)" title="Bấm hoặc nhấn phím 4">
+              <span class="step-title">${data.s4Title}</span>
+              <span id="step-dot-4" class="micro-dot">4</span>
+            </div>
+            <div id="step-body-4" class="step-content">${data.s4Body}</div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  drawStageCanvas();
+}
+
+function buildLessonData(mode, c) {
+  const v = c.varName;
+  const mB = computeMetrics(mode, c, c.valB);
+  const strL = fmtLin(mB.L, v);
+  const strW = fmtLin(mB.W, v);
+  const strP1 = fmtLin(mB.P1, v);
+  const strP2 = mB.P2 ? fmtLin(mB.P2, v) : strP1;
+
+  // Chuỗi mô tả Câu c trong đề bài
+  let cQuestionText = '';
+  if (c.enableC) {
+    const targetName = (c.cType === 'garden')
+      ? (mode === 1 ? 'vườn rau' : (mode === 2 ? 'trồng hoa' : 'trồng cỏ'))
+      : (mode === 5 ? 'bồn hoa hình tròn' : 'lối đi');
+    cQuestionText = `<br>c) Biết diện tích phần <b>${targetName}</b> bằng <b>${c.targetAreaC} m²</b>. Hãy tìm giá trị của <b>${v}</b>.`;
+  }
+
+  if (mode <= 4) {
+    const strRemL = fmtLin(mB.remLinL, v);
+    const strRemW = fmtLin(mB.remLinW, v);
+    const strQuadGarden = fmtQuad(mB.quadGarden, v);
+    const strQuadPath = fmtQuad(mB.quadPath, v);
+
+    let pathDesc = '';
+    if (mode === 1) {
+      pathDesc = (strP1 === strP2)
+        ? `dành ra một lối đi hình chữ L ở hai cạnh kề nhau có độ rộng <b>${strP1} (m)</b>`
+        : `dành ra một lối đi hình chữ L có cạnh trên rộng <b>${strP1} (m)</b> và cạnh bên phải rộng <b>${strP2} (m)</b>`;
+    } else if (mode === 2) {
+      pathDesc = `làm một lối đi bao quanh cả 4 phía có độ rộng <b>${strP1} (m)</b>`;
+    } else if (mode === 3) {
+      pathDesc = (strP1 === strP2)
+        ? `làm hai lối đi vuông góc hình dấu cộng (+) ở giữa có cùng độ rộng <b>${strP1} (m)</b>`
+        : `làm hai lối đi vuông góc hình dấu cộng (+): lối dọc rộng <b>${strP1} (m)</b>, lối ngang rộng <b>${strP2} (m)</b>`;
+    } else if (mode === 4) {
+      pathDesc = `làm một lối đi xiên dạng <b>hình bình hành</b> có cạnh đáy rộng <b>${strP1} (m)</b> cắt ngang qua mảnh vườn`;
+    }
+
+    const plantName = mode === 1 ? 'vườn rau' : (mode === 2 ? 'trồng hoa' : 'trồng cỏ');
+
+    // Xây dựng lời giải Câu c nâng cao
+    let s4Body = '';
+    if (c.enableC) {
+      const qTarget = (c.cType === 'garden') ? mB.quadGarden : mB.quadPath;
+      const exprTarget = (c.cType === 'garden')
+        ? `(${strRemL})(${strRemW})`
+        : (mode === 4 ? `(${strP1})(${strW})` : `${fmtQuad(qTarget, v)}`);
+      const targetName = (c.cType === 'garden') ? plantName : 'lối đi';
+
+      // Phương trình thu gọn: A*x^2 + B*x + (C - targetAreaC) = 0
+      const constTerm = +(qTarget.C - c.targetAreaC).toFixed(4);
+      const eqExpanded = fmtQuad({ A: qTarget.A, B: qTarget.B, C: constTerm }, v);
+
+      s4Body = `
+        • Theo đề bài, diện tích phần ${targetName} bằng <b>${c.targetAreaC} m²</b> nên ta có phương trình:<br>
+        <span class="hl-math">${exprTarget} = ${c.targetAreaC}</span><br>
+        • Thu gọn phương trình về dạng chuẩn:<br>
+        <span class="hl-math">${eqExpanded} = 0</span><br>
+        • Giải phương trình và đối chiếu điều kiện thực tế (kích thước các cạnh dương), ta tìm được nghiệm:<br>
+        👉 <span class="hl-ans">${v} = ${c.targetValC} (m)</span>
+      `;
+    }
+
+    return {
+      problemHTML: `<b>Bài toán:</b> Một khu vườn hình chữ nhật có chiều dài là <b>${strL} (m)</b>, chiều rộng là <b>${strW} (m)</b>. Người ta ${pathDesc}, phần đất còn lại dùng để làm ${plantName}.<br>
+      a) Viết biểu thức theo <b>${v}</b> biểu thị diện tích phần ${plantName} (và diện tích lối đi).<br>
+      b) Tính diện tích phần ${plantName} khi <b>${v} = ${c.valB} (m)</b>.${cQuestionText}`,
+      s1Title: `Bước 1: Kích thước hai cạnh của phần ${plantName} theo ${v}`,
+      s1Body: `
+        • Chiều dài phần ${plantName} còn lại là: <span class="hl-math">${strRemL} (m)</span><br>
+        • Chiều rộng phần ${plantName} còn lại là: <span class="hl-math">${strRemW} (m)</span>
+      `,
+      s2Title: `Câu a: Biểu thức diện tích phần ${plantName} & diện tích lối đi`,
+      s2Body: `
+        • Diện tích phần ${plantName}: <span class="hl-math">S = (${strRemL})(${strRemW}) = ${strQuadGarden} (m²)</span><br>
+        • Diện tích phần lối đi: <span class="hl-math">S<sub>lối đi</sub> = ${strQuadPath} (m²)</span>
+      `,
+      s3Title: `Câu b: Tính diện tích khi ${v} = ${c.valB} m`,
+      s3Body: `
+        Thay <b>${v} = ${c.valB}</b> vào biểu thức:<br>
+        • Chiều dài còn lại: <b>${mB.numRemL} m</b> | Chiều rộng còn lại: <b>${mB.numRemW} m</b><br>
+        • Diện tích phần ${plantName}: <b>S = ${mB.numRemL} · ${mB.numRemW} = <span class="hl-ans">${mB.gardenArea} m²</span></b>
+        &nbsp;<i>(Diện tích lối đi: <b>${mB.pathArea} m²</b>)</i>
+      `,
+      s4Title: `🌟 Câu c (Nâng cao): Tìm ${v} khi biết diện tích bằng ${c.targetAreaC} m²`,
+      s4Body
+    };
+  }
+
+  // Dạng 5: Bồn hoa hình tròn
+  const quadRect = fmtQuad(mulLin(mB.L, mB.W, v), v);
+  const kStr = c.count === 1 ? '' : `${c.count}·`;
+  let s4Body5 = '';
+  if (c.enableC) {
+    const targetName = (c.cType === 'garden') ? 'trồng cỏ' : 'bồn hoa hình tròn';
+    s4Body5 = `
+      • Theo đề bài, diện tích phần ${targetName} bằng <b>${c.targetAreaC} m²</b> nên ta có phương trình:<br>
+      <span class="hl-math">${c.cType === 'garden' ? `${quadRect} − ${kStr}3,14·(${strP1})² = ${c.targetAreaC}` : `${kStr}3,14·(${strP1})² = ${c.targetAreaC}`}</span><br>
+      • Giải phương trình (với điều kiện ${v} &gt; 0), ta tìm được:<br>
+      👉 <span class="hl-ans">${v} = ${c.targetValC} (m)</span>
+    `;
+  }
+
+  return {
+    problemHTML: `<b>Bài toán:</b> Trên khu vườn hình chữ nhật có chiều dài <b>${strL} (m)</b>, chiều rộng <b>${strW} (m)</b>, người ta xây <b>${c.count} bồn hoa hình tròn</b> có bán kính <b>${strP1} (m)</b>, phần còn lại trồng cỏ (lấy π ≈ 3,14).<br>
+    a) Viết biểu thức theo <b>${v}</b> biểu thị diện tích đất trồng cỏ.<br>
+    b) Tính diện tích đất trồng cỏ khi <b>${v} = ${c.valB} (m)</b>.${cQuestionText}`,
+    s1Title: `Bước 1: Diện tích khu vườn và diện tích bồn hoa hình tròn`,
+    s1Body: `
+      • Diện tích cả khu vườn hình chữ nhật: <span class="hl-math">S<sub>vườn</sub> = (${strL})(${strW}) = ${quadRect} (m²)</span><br>
+      • Diện tích ${c.count} bồn hoa hình tròn: <span class="hl-math">S<sub>tròn</sub> = ${kStr}π·(${strP1})² (m²)</span>
+    `,
+    s2Title: `Câu a: Biểu thức diện tích phần đất trồng cỏ`,
+    s2Body: `
+      • Biểu thức diện tích trồng cỏ: <span class="hl-math">S = ${quadRect} − ${kStr}π·(${strP1})² (m²)</span>
+    `,
+    s3Title: `Câu b: Tính diện tích trồng cỏ khi ${v} = ${c.valB} m`,
+    s3Body: `
+      Khi <b>${v} = ${c.valB} m</b>: Diện tích vườn = <b>${mB.totalArea} m²</b> | Diện tích bồn hoa ≈ <b>${mB.pathArea} m²</b><br>
+      👉 Diện tích trồng cỏ: <b>S ≈ ${mB.totalArea} − ${mB.pathArea} = <span class="hl-ans">${mB.gardenArea} m²</span></b>
+    `,
+    s4Title: `🌟 Câu c (Nâng cao): Tìm ${v} khi biết diện tích bằng ${c.targetAreaC} m²`,
+    s4Body: s4Body5
+  };
+}
+
+/* ==================== VẼ HÌNH HOẠT HÌNH 2D TRÊN CANVAS ==================== */
+function drawStageCanvas() {
+  const cv = document.getElementById('cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const c = cfg[activeMode];
+  const v = c.varName;
+  const m = computeMetrics(activeMode, c, c.valB);
+
+  const labelL = `${fmtLin(m.L, v)} m`;
+  const labelW = `${fmtLin(m.W, v)} m`;
+  const labelP1 = `${fmtLin(m.P1, v)} m`;
+  const labelP2 = m.P2 ? `${fmtLin(m.P2, v)} m` : labelP1;
+
+  const scale = Math.min(390 / m.numL, 275 / m.numW);
+  const W = m.numL * scale;
+  const H = m.numW * scale;
+  const startX = (cv.width - W) / 2;
+  const startY = 90;
+
+  if (activeMode === 1) {
+    const p1Val = Math.max(1, evalLin(m.P1, c.valB));
+    const p2Val = Math.max(1, evalLin(m.P2, c.valB));
+    const topPx = Math.min(H * 0.42, Math.max(36, p1Val * scale));
+    const rightPx = Math.min(W * 0.42, Math.max(36, p2Val * scale));
+    const vegW = W - rightPx;
+    const vegH = H - topPx;
+    const off = animActive ? 16 : 0;
+
+    ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4;
+    ctx.fillRect(startX + off, startY - off, W, H);
+    ctx.strokeRect(startX + off, startY - off, W, H);
+
+    const vx = startX - off, vy = startY + topPx + off;
+    ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4;
+    ctx.fillRect(vx, vy, vegW, vegH);
+    ctx.strokeRect(vx, vy, vegW, vegH);
+
+    ctx.font = '24px Segoe UI Emoji'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let r = 1; r <= 2; r++) {
+      for (let col = 1; col <= 3; col++) {
+        ctx.fillText('🥬', vx + (vegW/4)*col, vy + (vegH/3)*r);
+      }
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(vx + vegW/2 - 80, vy + vegH/2 - 24, 160, 48);
+    ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(vx + vegW/2 - 80, vy + vegH/2 - 24, 160, 48);
+    ctx.fillStyle = '#14532d'; ctx.font = 'bold 20px Segoe UI';
+    ctx.fillText('VƯỜN RAU', vx + vegW/2, vy + vegH/2);
+
+    ctx.fillStyle = '#9a3412'; ctx.font = 'bold 18px Segoe UI';
+    ctx.fillText('Lối đi', startX + W - rightPx/2 + off - 10, startY + topPx/2 - off);
+
+    drawDim(ctx, startX, startY - 34, startX + W, startY - 34, labelL, '#0284c7', -14);
+    drawDim(ctx, startX - 36, startY, startX - 36, startY + H, labelW, '#0284c7', -28, true);
+    drawDim(ctx, startX + 38, startY, startX + 38, startY + topPx, labelP1, '#dc2626', 34, true);
+    drawDim(ctx, startX + vegW, startY + H - 26, startX + W, startY + H - 26, labelP2, '#dc2626', -14);
+
+    if (animActive) {
+      drawDim(ctx, vx, vy + vegH + 28, vx + vegW, vy + vegH + 28, `${fmtLin(m.remLinL, v)} (m)`, '#15803d', 20);
+    }
+  } else if (activeMode === 2) {
+    const p1Val = Math.max(1, evalLin(m.P1, c.valB));
+    const pxX = Math.min(Math.min(W, H) * 0.26, Math.max(32, p1Val * scale));
+    ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 4;
+    ctx.fillRect(startX, startY, W, H);
+    ctx.strokeRect(startX, startY, W, H);
+
+    if (animActive) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+      ctx.fillRect(startX, startY, pxX, H);
+      ctx.fillRect(startX + W - pxX, startY, pxX, H);
+      ctx.fillRect(startX, startY, W, pxX);
+      ctx.fillRect(startX, startY + H - pxX, W, pxX);
+    }
+
+    const fx = startX + pxX, fy = startY + pxX;
+    const fw = W - 2 * pxX, fh = H - 2 * pxX;
+    ctx.fillStyle = '#fbcfe8'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 4;
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.strokeRect(fx, fy, fw, fh);
+
+    ctx.font = '23px Segoe UI Emoji'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const fl = ['🌷', '🌻', '🌹', '🌸'];
+    for (let r = 1; r <= 2; r++) {
+      for (let col = 1; col <= 3; col++) {
+        ctx.fillText(fl[(r+col)%4], fx + (fw/4)*col, fy + (fh/3)*r);
+      }
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(fx + fw/2 - 85, fy + fh/2 - 24, 170, 48);
+    ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(fx + fw/2 - 85, fy + fh/2 - 24, 170, 48);
+    ctx.fillStyle = '#9d174d'; ctx.font = 'bold 20px Segoe UI';
+    ctx.fillText('TRỒNG HOA', fx + fw/2, fy + fh/2);
+
+    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 17px Segoe UI';
+    const shortP1 = fmtLin(m.P1, v);
+    ctx.fillText(shortP1, startX + pxX/2, startY + H/2);
+    ctx.fillText(shortP1, startX + W - pxX/2, startY + H/2);
+    ctx.fillText(shortP1, startX + W/2, startY + pxX/2);
+    ctx.fillText(shortP1, startX + W/2, startY + H - pxX/2);
+
+    drawDim(ctx, startX, startY - 34, startX + W, startY - 34, labelL, '#0284c7', -14);
+    drawDim(ctx, startX - 36, startY, startX - 36, startY + H, labelW, '#0284c7', -28, true);
+
+    if (animActive) {
+      drawDim(ctx, fx, startY + H + 30, fx + fw, startY + H + 30, `${fmtLin(m.remLinL, v)} (m)`, '#be185d', 20);
+    }
+  } else if (activeMode === 3) {
+    const p1Val = Math.max(1, evalLin(m.P1, c.valB));
+    const p2Val = Math.max(1, evalLin(m.P2, c.valB));
+    const pxX = Math.max(30, p2Val * scale);
+    const pxY = Math.max(30, p1Val * scale);
+
+    ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4;
+    ctx.fillRect(startX, startY, W, H);
+    ctx.strokeRect(startX, startY, W, H);
+
+    const subW = (W - pxX) / 2;
+    const subH = (H - pxY) / 2;
+
+    ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3.5;
+
+    if (!animActive) {
+      const quads = [
+        [startX, startY], [startX + subW + pxX, startY],
+        [startX, startY + subH + pxY], [startX + subW + pxX, startY + subH + pxY]
+      ];
+      quads.forEach(([qx, qy]) => {
+        ctx.fillRect(qx, qy, subW, subH);
+        ctx.strokeRect(qx, qy, subW, subH);
+        ctx.font = '25px Segoe UI Emoji'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🌱', qx + subW/2, qy + subH/2);
+      });
+      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 17px Segoe UI';
+      ctx.fillText(labelP2, startX + subW + pxX/2, startY + 24);
+      ctx.fillText(labelP1, startX + 34, startY + subH + pxY/2);
+    } else {
+      ctx.fillRect(startX, startY, W - pxX, H - pxY);
+      ctx.strokeRect(startX, startY, W - pxX, H - pxY);
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(startX + subW, startY); ctx.lineTo(startX + subW, startY + H - pxY);
+      ctx.moveTo(startX, startY + subH); ctx.lineTo(startX + W - pxX, startY + subH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawDim(ctx, startX, startY + H + 30, startX + W - pxX, startY + H + 30, `${fmtLin(m.remLinL, v)} (m)`, '#15803d', 20);
+    }
+
+    drawDim(ctx, startX, startY - 34, startX + W, startY - 34, labelL, '#0284c7', -14);
+    drawDim(ctx, startX - 36, startY, startX - 36, startY + H, labelW, '#0284c7', -28, true);
+  } else if (activeMode === 4) {
+    const p1Val = Math.max(1, evalLin(m.P1, c.valB));
+    const pxX = Math.max(32, p1Val * scale);
+    const pxSkew = 45;
+
+    if (!animActive) {
+      ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4;
+      ctx.fillRect(startX, startY, W, H);
+      ctx.strokeRect(startX, startY, W, H);
+
+      const t1 = startX + W * 0.36 + pxSkew/2, t2 = t1 + pxX;
+      const b1 = startX + W * 0.36 - pxSkew/2, b2 = b1 + pxX;
+
+      ctx.beginPath();
+      ctx.moveTo(t1, startY); ctx.lineTo(t2, startY);
+      ctx.lineTo(b2, startY + H); ctx.lineTo(b1, startY + H);
+      ctx.closePath();
+      ctx.fillStyle = '#fde68a'; ctx.fill();
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.5; ctx.stroke();
+
+      drawDim(ctx, b1, startY + H + 28, b2, startY + H + 28, labelP1, '#dc2626', 20);
+    } else {
+      const newW = W - pxX;
+      ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4;
+      ctx.fillRect(startX, startY, newW, H);
+      ctx.strokeRect(startX, startY, newW, H);
+
+      const t1 = startX + W * 0.36 + pxSkew/2, b1 = startX + W * 0.36 - pxSkew/2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(t1, startY); ctx.lineTo(b1, startY + H); ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawDim(ctx, startX, startY + H + 28, startX + newW, startY + H + 28, `${fmtLin(m.remLinL, v)} (m)`, '#15803d', 20);
+    }
+
+    ctx.font = '28px Segoe UI Emoji'; ctx.textAlign = 'center';
+    ctx.fillText('🌳', startX + 55, startY + H/2);
+    ctx.fillText('🌲', startX + W - 85, startY + H/2);
+
+    drawDim(ctx, startX, startY - 34, startX + W, startY - 34, labelL, '#0284c7', -14);
+    drawDim(ctx, startX - 36, startY, startX - 36, startY + H, labelW, '#0284c7', -28, true);
+  } else if (activeMode === 5) {
+    ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4;
+    ctx.fillRect(startX, startY, W, H);
+    ctx.strokeRect(startX, startY, W, H);
+
+    const maxR = Math.min(W / (c.count === 1 ? 2.4 : 4.4), H / (c.count === 4 ? 4.4 : 2.4));
+    const radPx = Math.min(maxR, Math.max(34, m.rNum * scale));
+
+    let centers = [];
+    if (c.count === 1) centers = [[startX + W/2, startY + H/2]];
+    else if (c.count === 2) centers = [[startX + W*0.3, startY + H/2], [startX + W*0.7, startY + H/2]];
+    else centers = [
+      [startX + W*0.3, startY + H*0.3], [startX + W*0.7, startY + H*0.3],
+      [startX + W*0.3, startY + H*0.7], [startX + W*0.7, startY + H*0.7]
+    ];
+
+    centers.forEach(([cx, cy]) => {
+      ctx.beginPath(); ctx.arc(cx, cy, radPx, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbcfe8'; ctx.fill();
+      ctx.strokeStyle = '#db2777'; ctx.lineWidth = 3.5; ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + radPx, cy);
+      ctx.strokeStyle = '#be185d'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.fillStyle = '#9d174d'; ctx.font = 'bold 17px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(labelP1, cx + radPx/2, cy - 8);
+      ctx.font = '24px Segoe UI Emoji';
+      ctx.fillText('🌺', cx - 10, cy + 14);
+    });
+
+    drawDim(ctx, startX, startY - 34, startX + W, startY - 34, labelL, '#0284c7', -14);
+    drawDim(ctx, startX - 36, startY, startX - 36, startY + H, labelW, '#0284c7', -28, true);
+  }
+}
+
+function drawDim(ctx, x1, y1, x2, y2, text, color, offset, vertical = false) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x1, y1, 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x2, y2, 4.5, 0, Math.PI*2); ctx.fill();
+
+  ctx.font = 'bold 18px Segoe UI';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (vertical) ctx.fillText(text, x1 + offset, (y1 + y2)/2);
+  else ctx.fillText(text, (x1 + x2)/2, y1 + offset);
+}
+
+/* ==================== TRẠM 6: CÂU HỎI CỦNG CỐ ==================== */
+const quizItems = [
+  {
+    q: "Câu 1: Một mảnh vườn hình chữ nhật có chiều dài (x + 5) m, chiều rộng x (m). Nếu người ta chừa một lối đi hình chữ L rộng 2 m ở hai cạnh kề nhau thì biểu thức diện tích phần vườn trồng rau còn lại là:",
+    opts: [
+      "A. S = (x + 3)(x − 2) (m²)",
+      "B. S = (x + 5)(x − 2) (m²)",
+      "C. S = (x + 1)(x − 4) (m²)",
+      "D. S = (x + 3)x (m²)"
+    ],
+    ans: 0,
+    exp: "Vì lối đi hình chữ L rộng 2 m ở hai cạnh kề nhau nên mỗi chiều bị bớt đi 2 m:<br>• Chiều dài còn lại: (x + 5) − 2 = <b>x + 3 (m)</b>.<br>• Chiều rộng còn lại: <b>x − 2 (m)</b>.<br>Vậy diện tích còn lại là <b>S = (x + 3)(x − 2) (m²)</b>."
+  },
+  {
+    q: "Câu 2: Miếng đất của Ông Tư dài 15 m, rộng 10 m, có lối đi chữ L rộng x (m). Để diện tích vườn rau còn lại bằng 93,75 m² thì độ rộng lối đi x (dưới dạng số thập phân hữu hạn) bằng bao nhiêu?",
+    opts: ["A. x = 1,5 m", "B. x = 2,5 m", "C. x = 2,25 m", "D. x = 3,5 m"],
+    ans: 1,
+    exp: "Ta có phương trình: <b>(15 − x)(10 − x) = 93,75</b><br>⇔ x² − 25x + 56,25 = 0 ⇔ (x − 2,5)(x − 22,5) = 0.<br>Do điều kiện 0 &lt; x &lt; 10 nên ta nhận <b>x = 2,5 m</b>."
+  },
+  {
+    q: "Câu 3: Một khu vườn hình chữ nhật dài 30 m, rộng 20 m có lối đi hình dấu cộng (+) rộng x (m) ở giữa. Biết diện tích phần đất trồng cỏ còn lại bằng 527,25 m². Độ rộng lối đi x bằng:",
+    opts: ["A. x = 1,5 m", "B. x = 2,5 m", "C. x = 1,25 m", "D. x = 2 m"],
+    ans: 0,
+    exp: "Dồn 4 mảnh cỏ lại ta có phương trình: <b>(30 − x)(20 − x) = 527,25</b><br>⇔ x² − 50x + 72,75 = 0.<br>Giải phương trình với 0 &lt; x &lt; 20 ta được <b>x = 1,5 m</b> (vì 28,5 × 18,5 = 527,25)."
+  },
+  {
+    q: "Câu 4: Mảnh vườn hình chữ nhật dài 25 m, rộng 15 m có một lối đi xiên hình bình hành đáy rộng x (m) cắt ngang qua. Nếu diện tích phần trồng cây còn lại là 339 m² thì đáy lối đi x rộng bao nhiêu?",
+    opts: ["A. x = 2,2 m", "B. x = 2,4 m", "C. x = 2,5 m", "D. x = 1,8 m"],
+    ans: 1,
+    exp: "Ta có phương trình: <b>15 · (25 − x) = 339</b><br>⇔ 25 − x = 339 : 15 = 22,6 ⇒ <b>x = 25 − 22,6 = 2,4 (m)</b>."
+  }
+];
+
+function renderQuizStage(box) {
+  let html = `<div class="board-stage"><div class="quiz-wrap">`;
+  quizItems.forEach((item, qIdx) => {
+    html += `
+      <div class="quiz-box">
+        <div style="font-weight:900; color:#15803d; font-size:calc(20px*var(--font-scale));">${item.q}</div>
+        <div class="quiz-opts">
+          ${item.opts.map((opt, oIdx) => `
+            <button class="q-opt" id="qo_${qIdx}_${oIdx}" onclick="checkQuiz(${qIdx}, ${oIdx}, ${item.ans})">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="step-header" onclick="toggleQuizExp(${qIdx})">
+          <span style="font-size:14px; color:#64748b; font-weight:700;">Lời giải</span>
+          <span id="qdot_${qIdx}" class="micro-dot">?</span>
+        </div>
+        <div id="qexp_${qIdx}" class="step-content">${item.exp}</div>
+      </div>
+    `;
+  });
+  html += `</div></div>`;
+  box.innerHTML = html;
+}
+
+function checkQuiz(qIdx, oIdx, ans) {
+  for (let i = 0; i < 4; i++) {
+    const b = document.getElementById(`qo_${qIdx}_${i}`);
+    b.classList.remove('correct', 'wrong');
+    if (i === ans) b.classList.add('correct');
+    else if (i === oIdx) b.classList.add('wrong');
+  }
+}
+
+function toggleQuizExp(qIdx) {
+  const b = document.getElementById(`qexp_${qIdx}`);
+  const d = document.getElementById(`qdot_${qIdx}`);
+  const isShow = b.classList.toggle('show');
+  d.classList.toggle('open', isShow);
+}
+
+updateSplashSummary();
+</script>
+</body>
+</html>

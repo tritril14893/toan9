@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toán 9 KNTT: Video Hoạt Hình Giới Thiệu Chương Trình</title>
+    <style>
+        /* Reset & Design Tokens - 100% Offline, không phụ thuộc CDN */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #0284c7;
+            --blue-dark: #0369a1;
+            --purple: #7c3aed;
+            --orange: #f59e0b;
+            --orange-dark: #d97706;
+            --green: #16a34a;
+            --red: #dc2626;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-md: 0 10px 25px -8px rgba(15, 23, 42, 0.16);
+            --shadow-lg: 0 22px 44px -12px rgba(15, 23, 42, 0.28);
+        }
+
+        body {
+            font-family: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Khung chuẩn 16:9 widescreen tự co giãn */
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 48%, #fef3c7 100%);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.24);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(2, 132, 199, 0.14) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .stage-header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 30px 8px 30px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+            white-space: nowrap;
+        }
+
+        .main-title {
+            font-size: clamp(16px, 1.8vw, 22px);
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .scene-badge {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid #bae6fd;
+            color: #0369a1;
+            font-weight: 800;
+            font-size: clamp(12px, 1.05vw, 13.5px);
+            padding: 6px 15px;
+            border-radius: 999px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            white-space: nowrap;
+        }
+
+        /* Khu vực nội dung chính */
+        .stage-main {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            padding: 10px 30px 16px 30px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .scene.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Kí hiệu toán học chuẩn SGK Việt Nam */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.1;
+            margin: 0 3px;
+            font-weight: 800;
+        }
+        .frac > span:first-child {
+            border-bottom: 2px solid currentColor;
+            padding: 0 5px 2px 5px;
+        }
+        .frac > span:last-child {
+            padding-top: 2px;
+        }
+
+        .sqrt {
+            display: inline-flex;
+            align-items: baseline;
+            vertical-align: middle;
+            font-weight: 800;
+        }
+        .sqrt .rad {
+            font-size: 1.15em;
+            line-height: 1;
+            margin-right: 1px;
+        }
+        .sqrt .radicand {
+            border-top: 2px solid currentColor;
+            padding: 1px 4px 0 3px;
+            line-height: 1.1;
+        }
+
+        /* Hiệu ứng xuất hiện */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+        .float-slow {
+            animation: floatSlow 3.2s ease-in-out infinite;
+        }
+        .float-slow-delay {
+            animation: floatSlow 3.6s ease-in-out 0.8s infinite;
+        }
+
+        @keyframes drawStroke {
+            to { stroke-dashoffset: 0; }
+        }
+        .draw-path {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawStroke 1.6s ease forwards;
+        }
+
+        /* Bố cục chung 2 cột cho Cảnh 2, 3, 4 */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 22px;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #ffffff;
+        }
+
+        .card.b-blue { border-left: 8px solid var(--blue); }
+        .card.b-purple { border-left: 8px solid var(--purple); }
+        .card.b-orange { border-left: 8px solid var(--orange); }
+        .card.b-green { border-left: 8px solid var(--green); }
+
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .tag-blue { background: #e0f2fe; color: #0369a1; }
+        .tag-purple { background: #ede9fe; color: #6d28d9; }
+        .tag-orange { background: #fef3c7; color: #b45309; }
+        .tag-green { background: #dcfce7; color: #15803d; }
+
+        .card h3 {
+            font-size: clamp(16px, 1.45vw, 20px);
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .card p, .card li {
+            font-size: clamp(13.5px, 1.2vw, 16px);
+            color: #334155;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .formula-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-size: clamp(14px, 1.25vw, 17px);
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 6px;
+        }
+
+        .svg-box {
+            width: 100%;
+            height: 100%;
+            max-height: 495px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 26px;
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .svg-caption {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 5px 14px;
+            border-radius: 999px;
+            text-align: center;
+        }
+
+        /* Cảnh 1: Mở đầu */
+        .hero-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            gap: 18px;
+        }
+
+        .hero-title {
+            font-size: clamp(28px, 3.6vw, 50px);
+            font-weight: 900;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #0284c7, #7c3aed, #d97706);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-sub {
+            font-size: clamp(16px, 1.55vw, 22px);
+            font-weight: 700;
+            color: #334155;
+            max-width: 780px;
+            line-height: 1.45;
+        }
+
+        .hero-icons-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .hero-icon-card {
+            width: 138px;
+            height: 128px;
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 22px;
+            border: 3px solid #fff;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #1e293b;
+        }
+
+        /* Cảnh 4: Lưới 3 hình học trực quan */
+        .geo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .geo-mini {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 8px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        /* Cảnh 5: Tổng kết & Nút Bắt đầu ôn tập */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #fff;
+            text-align: center;
+        }
+
+        .btn-cta {
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #fff;
+            font-size: clamp(16px, 1.4vw, 19px);
+            font-weight: 800;
+            padding: 14px 32px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(124, 58, 237, 0.38);
+            transition: transform 0.18s ease, filter 0.18s ease;
+        }
+        .btn-cta:hover {
+            transform: scale(1.05);
+            filter: brightness(1.08);
+        }
+
+        /* Quiz Overlay */
+        .quiz-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .quiz-overlay.open { display: flex; }
+
+        .quiz-modal {
+            background: #fff;
+            border-radius: 26px;
+            border: 4px solid #bae6fd;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            width: 100%;
+            max-width: 720px;
+            padding: 24px 28px;
+        }
+
+        .quiz-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .quiz-badge {
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .quiz-close {
+            border: none;
+            background: #f1f5f9;
+            color: #475569;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .quiz-close:hover { background: #e2e8f0; }
+
+        .quiz-q {
+            font-size: clamp(18px, 1.75vw, 22px);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-opt {
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            color: #1e293b;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: clamp(14.5px, 1.25vw, 17px);
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .quiz-opt:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); }
+        .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+        .quiz-fb {
+            display: none;
+            border-radius: 12px;
+            padding: 11px 15px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .quiz-fb.ok { display: block; background: #ecfdf5; color: #065f46; border: 2px solid #6ee7b7; }
+        .quiz-fb.err { display: block; background: #fef2f2; color: #991b1b; border: 2px solid #fca5a5; }
+
+        .quiz-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn-sec {
+            border: none;
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .btn-pri {
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14.5px;
+            padding: 10px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* Thanh điều khiển video phía dưới */
+        .control-bar {
+            position: relative;
+            z-index: 30;
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 10px 24px 12px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-track {
+            position: relative;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.24);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+        .progress-track:hover { height: 12px; }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #a78bfa, #f59e0b);
+            border-radius: 999px;
+            transition: width 0.08s linear;
+        }
+
+        .scene-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #0284c7;
+            pointer-events: none;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            border: none;
+            background: transparent;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .icon-btn:hover { background: rgba(255, 255, 255, 0.18); transform: scale(1.06); }
+
+        .play-btn {
+            background: #0ea5e9;
+            width: 42px;
+            height: 42px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.45);
+        }
+        .play-btn:hover { background: #38bdf8; }
+
+        .time-display {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .scene-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .scene-tab {
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .scene-tab:hover { background: rgba(255, 255, 255, 0.24); }
+        .scene-tab.active { background: #38bdf8; color: #0f172a; }
+
+        .pill-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .pill-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+        .btn-quiz-trigger { background: #f59e0b; color: #0f172a; }
+        .btn-toggle { background: rgba(255, 255, 255, 0.15); color: #f8fafc; }
+        .btn-toggle.off { background: rgba(255, 255, 255, 0.06); color: #94a3b8; }
+
+        @media (max-width: 960px) {
+            body { overflow: auto; }
+            .stage { aspect-ratio: auto; min-height: 96vh; }
+            .two-col { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .scene-tabs, .pill-label { display: none; }
+            .quiz-opts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="stage">
+    <!-- HEADER -->
+    <header class="stage-header">
+        <div class="brand">
+            <span class="brand-badge">TOÁN 9 • GDPT 2018</span>
+            <h1 class="main-title">Hành trình chinh phục Toán lớp 9 (KNTT)</h1>
+        </div>
+        <span id="sceneBadge" class="scene-badge">Cảnh 1 / 5: Mở đầu</span>
+    </header>
+
+    <!-- MAIN CONTENT (5 SCENES) -->
+    <main class="stage-main">
+
+        <!-- CẢNH 1: MỞ ĐẦU -->
+        <section id="scene-0" class="scene active">
+            <div class="hero-wrap">
+                <span class="tag tag-purple anim-up" style="font-size:13.5px; padding:6px 18px;">Chào mừng năm học mới • SGK Kết nối tri thức</span>
+                <h2 class="hero-title anim-up" style="animation-delay:0.15s;">
+                    Chào mừng đến với Toán lớp 9<br>Hành trình chinh phục kỳ thi vào lớp 10
+                </h2>
+                <p class="hero-sub anim-up" style="animation-delay:0.3s;">
+                    Nắm vững 3 mạch kiến thức cốt lõi: <strong>Đại số</strong>, <strong>Hình học &amp; Đo lường</strong>, và <strong>Thống kê – Xác suất</strong> bằng hình ảnh trực quan, dễ hiểu.
+                </p>
+
+                <div class="hero-icons-row anim-up" style="animation-delay:0.45s;">
+                    <!-- Biểu tượng 1: Căn bậc hai -->
+                    <div class="hero-icon-card float-slow">
+                        <svg width="58" height="58" viewBox="0 0 64 64">
+                            <rect x="6" y="6" width="52" height="52" rx="14" fill="#e0f2fe"/>
+                            <path d="M14 36 L22 36 L29 48 L39 18 L52 18" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="45" y="46" text-anchor="middle" font-size="18" font-weight="900" fill="#0369a1">x²</text>
+                        </svg>
+                        <span>Căn thức</span>
+                    </div>
+
+                    <!-- Biểu tượng 2: Đồ thị Parabol -->
+                    <div class="hero-icon-card float-slow-delay">
+                        <svg width="58" height="58" viewBox="0 0 64 64">
+                            <rect x="6" y="6" width="52" height="52" rx="14" fill="#ede9fe"/>
+                            <line x1="12" y1="48" x2="52" y2="48" stroke="#64748b" stroke-width="2.5"/>
+                            <line x1="32" y1="12" x2="32" y2="52" stroke="#64748b" stroke-width="2.5"/>
+                            <path d="M16 18 Q32 68 48 18" fill="none" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
+                        </svg>
+                        <span>Đồ thị y = ax²</span>
+                    </div>
+
+                    <!-- Biểu tượng 3: Compa & Đường tròn -->
+                    <div class="hero-icon-card float-slow">
+                        <svg width="58" height="58" viewBox="0 0 64 64">
+                            <rect x="6" y="6" width="52" height="52" rx="14" fill="#fef3c7"/>
+                            <circle cx="32" cy="32" r="18" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6 4"/>
+                            <line x1="32" y1="14" x2="22" y2="48" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="32" y1="14" x2="42" y2="48" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="32" cy="14" r="4.5" fill="#d97706"/>
+                        </svg>
+                        <span>Đường tròn</span>
+                    </div>
+
+                    <!-- Biểu tượng 4: Thước kẻ / Thống kê -->
+                    <div class="hero-icon-card float-slow-delay">
+                        <svg width="58" height="58" viewBox="0 0 64 64">
+                            <rect x="6" y="6" width="52" height="52" rx="14" fill="#dcfce7"/>
+                            <rect x="14" y="34" width="9" height="16" rx="2" fill="#22c55e"/>
+                            <rect x="27" y="24" width="9" height="26" rx="2" fill="#16a34a"/>
+                            <rect x="40" y="16" width="9" height="34" rx="2" fill="#15803d"/>
+                        </svg>
+                        <span>Xác suất</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CẢNH 2: ĐẠI SỐ – PHẦN 1 -->
+        <section id="scene-1" class="scene">
+            <div class="two-col">
+                <div class="col-stack">
+                    <div class="card b-blue anim-up">
+                        <span class="tag tag-blue">Đại số • Phần 1</span>
+                        <h3>Phương trình, Hệ phương trình &amp; Bất đẳng thức</h3>
+                        <p>• Giải phương trình quy về bậc nhất và hệ hai phương trình bậc nhất hai ẩn.</p>
+                        <div class="formula-pill">
+                            { ax + by = c &nbsp;|&nbsp; a'x + b'y = c' }
+                        </div>
+                    </div>
+
+                    <div class="card b-purple anim-up" style="animation-delay:0.25s;">
+                        <span class="tag tag-purple">Căn thức</span>
+                        <h3>Căn bậc hai &amp; Căn bậc ba</h3>
+                        <p>• Rút gọn biểu thức chứa căn, trục căn thức ở mẫu và nhân lượng liên hợp.</p>
+                        <div class="formula-pill">
+                            <span class="sqrt"><span class="rad">√</span><span class="radicand">A²</span></span> = |A|
+                            &nbsp;&nbsp;•&nbsp;&nbsp;
+                            <span class="sqrt"><span class="rad">√</span><span class="radicand">A·B</span></span> =
+                            <span class="sqrt"><span class="rad">√</span><span class="radicand">A</span></span> ·
+                            <span class="sqrt"><span class="rad">√</span><span class="radicand">B</span></span>
+                            &nbsp;(A, B ≥ 0)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="svg-box">
+                    <svg viewBox="0 0 380 310" style="width:100%; height:100%; max-height:390px;">
+                        <rect x="16" y="18" width="348" height="122" rx="18" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2.5"/>
+                        <text x="190" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#0369a1">VÍ DỤ: HẰNG ĐẲNG THỨC CĂN BẬC HAI</text>
+                        <text x="190" y="88" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">√(2 − √5)² = |2 − √5|</text>
+                        <text x="190" y="122" text-anchor="middle" font-size="18" font-weight="800" fill="#16a34a">= √5 − 2 &nbsp;(vì √5 &gt; 2)</text>
+
+                        <!-- Giao điểm hệ phương trình -->
+                        <rect x="16" y="160" width="348" height="134" rx="18" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2.5"/>
+                        <line x1="65" y1="266" x2="315" y2="266" stroke="#64748b" stroke-width="2.5"/>
+                        <line x1="120" y1="180" x2="120" y2="278" stroke="#64748b" stroke-width="2.5"/>
+                        <line x1="78" y1="255" x2="295" y2="184" stroke="#0284c7" stroke-width="4" class="draw-path"/>
+                        <line x1="95" y1="184" x2="275" y2="264" stroke="#d97706" stroke-width="4" class="draw-path"/>
+                        <circle cx="195" cy="217" r="7" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>
+                        <text x="206" y="206" font-size="14" font-weight="800" fill="#b91c1c">Nghiệm (x₀; y₀)</text>
+                    </svg>
+                    <div class="svg-caption">Nghiệm của hệ phương trình là tọa độ giao điểm của hai đường thẳng</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CẢNH 3: ĐẠI SỐ – PHẦN 2 -->
+        <section id="scene-2" class="scene">
+            <div class="two-col">
+                <div class="col-stack">
+                    <div class="card b-purple anim-up">
+                        <span class="tag tag-purple">Đại số • Phần 2</span>
+                        <h3>Hàm số y = ax² (a ≠ 0)</h3>
+                        <p>• Đồ thị là một đường cong <strong>Parabol</strong> đi qua gốc tọa độ O(0; 0), nhận trục Oy làm trục đối xứng.</p>
+                        <p>• Nếu <strong>a &gt; 0</strong>: bề lõm hướng lên. Nếu <strong>a &lt; 0</strong>: bề lõm hướng xuống.</p>
+                    </div>
+
+                    <div class="card b-orange anim-up" style="animation-delay:0.25s;">
+                        <span class="tag tag-orange">Phương trình bậc hai</span>
+                        <h3>Công thức nghiệm &amp; Định lí Vi-ét</h3>
+                        <p>Phương trình <strong>ax² + bx + c = 0 (a ≠ 0)</strong> có biệt thức <strong>Δ = b² − 4ac</strong>:</p>
+                        <div class="formula-pill">
+                            x₁,₂ = <span class="frac"><span>−b ± <span class="sqrt"><span class="rad">√</span><span class="radicand">Δ</span></span></span><span>2a</span></span>
+                            &nbsp;&nbsp;(Δ ≥ 0)
+                        </div>
+                        <div class="formula-pill" style="margin-left:6px; background:#fffbeb; border-color:#fcd34d;">
+                            x₁ + x₂ = −<span class="frac"><span>b</span><span>a</span></span> &nbsp;•&nbsp;
+                            x₁ · x₂ = <span class="frac"><span>c</span><span>a</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="svg-box">
+                    <svg viewBox="0 0 380 310" style="width:100%; height:100%; max-height:390px;">
+                        <defs>
+                            <pattern id="pgrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect x="16" y="16" width="348" height="278" rx="18" fill="url(#pgrid)" stroke="#cbd5e1" stroke-width="2"/>
+                        <!-- Hệ trục Oxy -->
+                        <line x1="36" y1="226" x2="344" y2="226" stroke="#334155" stroke-width="2.5"/>
+                        <line x1="190" y1="30" x2="190" y2="278" stroke="#334155" stroke-width="2.5"/>
+                        <text x="336" y="218" font-size="14" font-weight="800" fill="#334155">x</text>
+                        <text x="198" y="42" font-size="14" font-weight="800" fill="#334155">y</text>
+                        <text x="176" y="242" font-size="14" font-weight="800" fill="#334155">O</text>
+
+                        <!-- Parabol y = x² (a > 0) -->
+                        <path d="M 78 46 Q 190 406 302 46" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" class="draw-path"/>
+                        <text x="275" y="70" font-size="15" font-weight="800" fill="#6d28d9">y = ax² (a &gt; 0)</text>
+
+                        <!-- Hai điểm đối xứng -->
+                        <circle cx="130" cy="144" r="6.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        <circle cx="250" cy="144" r="6.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        <line x1="130" y1="144" x2="250" y2="144" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+                        <circle cx="190" cy="226" r="6" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+                    </svg>
+                    <div class="svg-caption">Đồ thị Parabol nhận trục tung Oy làm trục đối xứng</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CẢNH 4: HÌNH HỌC & ĐO LƯỜNG -->
+        <section id="scene-3" class="scene">
+            <div class="two-col">
+                <div class="col-stack">
+                    <div class="card b-blue anim-up">
+                        <span class="tag tag-blue">Hình học &amp; Đo lường</span>
+                        <h3>Hệ thức lượng trong tam giác vuông</h3>
+                        <p>Tỉ số lượng giác của góc nhọn α:</p>
+                        <div class="formula-pill">
+                            sin α = <span class="frac"><span>đối</span><span>huyền</span></span>
+                            &nbsp;•&nbsp;
+                            cos α = <span class="frac"><span>kề</span><span>huyền</span></span>
+                            &nbsp;•&nbsp;
+                            tan α = <span class="frac"><span>đối</span><span>kề</span></span>
+                            &nbsp;•&nbsp;
+                            cot α = <span class="frac"><span>kề</span><span>đối</span></span>
+                        </div>
+                    </div>
+
+                    <div class="card b-green anim-up" style="animation-delay:0.2s;">
+                        <span class="tag tag-green">Đường tròn &amp; Đa giác đều</span>
+                        <h3>Góc nội tiếp, Tiếp tuyến &amp; Vị trí tương đối</h3>
+                        <p>• Hai đường tròn (O; R) và (O'; r) cắt nhau, tiếp xúc nhau, hoặc không giao nhau (so sánh d với R + r và |R − r|).</p>
+                        <p>• Hình học trực quan: <strong>Hình trụ, Hình nón, Hình cầu</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="svg-box">
+                    <!-- Tam giác vuông minh họa tỉ số lượng giác -->
+                    <svg viewBox="0 0 360 150" style="width:100%; max-height:165px;">
+                        <polygon points="50,128 290,128 290,26" fill="rgba(2,132,199,0.12)" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+                        <rect x="272" y="110" width="18" height="18" fill="rgba(2,132,199,0.22)" stroke="#0284c7" stroke-width="2.5"/>
+                        <path d="M 92,128 A 42,42 0 0 0 85,112" fill="rgba(245,158,11,0.35)" stroke="#d97706" stroke-width="2.5"/>
+                        <text x="104" y="119" font-size="16" font-weight="800" fill="#b45309">α</text>
+                        <text x="172" y="146" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">Cạnh kề</text>
+                        <text x="322" y="82" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">Đối</text>
+                        <text x="148" y="66" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">Cạnh huyền</text>
+                    </svg>
+
+                    <!-- 3 hình khối trực quan -->
+                    <div class="geo-grid">
+                        <div class="geo-mini">
+                            <svg viewBox="0 0 100 100" style="width:76px; height:76px;">
+                                <ellipse cx="50" cy="24" rx="28" ry="10" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+                                <path d="M22 24 L22 76 A28 10 0 0 0 78 76 L78 24" fill="rgba(56,189,248,0.25)" stroke="#0284c7" stroke-width="3"/>
+                                <path d="M22 76 A28 10 0 0 1 78 76" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                            </svg>
+                            <div>Hình trụ</div>
+                        </div>
+
+                        <div class="geo-mini">
+                            <svg viewBox="0 0 100 100" style="width:76px; height:76px;">
+                                <path d="M50 14 L22 78 A28 10 0 0 0 78 78 Z" fill="rgba(245,158,11,0.25)" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M22 78 A28 10 0 0 1 78 78" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+                            </svg>
+                            <div>Hình nón</div>
+                        </div>
+
+                        <div class="geo-mini">
+                            <svg viewBox="0 0 100 100" style="width:76px; height:76px;">
+                                <circle cx="50" cy="50" r="32" fill="rgba(124,58,237,0.18)" stroke="#7c3aed" stroke-width="3"/>
+                                <ellipse cx="50" cy="50" rx="32" ry="11" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3"/>
+                                <circle cx="38" cy="36" r="6" fill="rgba(255,255,255,0.65)"/>
+                            </svg>
+                            <div>Hình cầu</div>
+                        </div>
+                    </div>
+                    <div class="svg-caption">Vận dụng thực tế tính chiều cao, thể tích và diện tích xung quanh</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CẢNH 5: THỐNG KÊ, XÁC SUẤT & LỜI NHẮN -->
+        <section id="scene-4" class="scene">
+            <div class="hero-wrap" style="gap:16px;">
+                <span class="tag tag-green" style="font-size:13px; padding:5px 16px;">Thống kê – Xác suất &amp; Tổng kết lộ trình</span>
+                <h2 style="font-size:clamp(22px, 2.5vw, 34px); font-weight:900; color:#0f172a;">
+                    Làm chủ dữ liệu thực tế &amp; Sẵn sàng vào lớp 10
+                </h2>
+
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div style="font-size:28px; margin-bottom:6px;">📊</div>
+                        <h3 style="font-size:17px; font-weight:800; color:#0369a1; margin-bottom:6px;">Tần số &amp; Tần số tương đối</h3>
+                        <p style="font-size:14px; color:#475569; font-weight:600; line-height:1.45;">
+                            Lập bảng tần số, tần số tương đối (%), đọc biểu đồ cột và biểu đồ hình quạt tròn.
+                        </p>
+                    </div>
+                    <div class="summary-card">
+                        <div style="font-size:28px; margin-bottom:6px;">🎲</div>
+                        <h3 style="font-size:17px; font-weight:800; color:#6d28d9; margin-bottom:6px;">Xác suất biến cố</h3>
+                        <p style="font-size:14px; color:#475569; font-weight:600; line-height:1.45;">
+                            Mô tả không gian mẫu Ω và tính xác suất P(A) = n(A) / n(Ω) trong các tình huống thực tế.
+                        </p>
+                    </div>
+                    <div class="summary-card">
+                        <div style="font-size:28px; margin-bottom:6px;">🏆</div>
+                        <h3 style="font-size:17px; font-weight:800; color:#b45309; margin-bottom:6px;">Lộ trình học tốt</h3>
+                        <p style="font-size:14px; color:#475569; font-weight:600; line-height:1.45;">
+                            Vững lí thuyết SGK → Rèn kĩ năng bấm máy Casio → Luyện đều đề thi tuyển sinh vào 10.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top:6px;">
+                    <button class="btn-cta" onclick="restartVideo()">🚀 Bắt đầu ôn tập ngay</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- POPUP CÂU HỎI TƯƠNG TÁC (Tự động bật ở cuối Cảnh 2, 3, 4) -->
+        <div id="quizOverlay" class="quiz-overlay">
+            <div class="quiz-modal">
+                <div class="quiz-top">
+                    <span id="quizBadge" class="quiz-badge">⚡ Câu hỏi nhanh</span>
+                    <button class="quiz-close" onclick="closeQuiz()" title="Đóng">✕</button>
+                </div>
+                <h3 id="quizQ" class="quiz-q"></h3>
+                <div id="quizOpts" class="quiz-opts"></div>
+                <div id="quizFb" class="quiz-fb"></div>
+                <div class="quiz-actions">
+                    <button class="btn-sec" onclick="closeQuiz()">Xem lại cảnh này</button>
+                    <button class="btn-pri" onclick="nextFromQuiz()">Bỏ qua / Tiếp tục →</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- THANH ĐIỀU KHIỂN VIDEO -->
+    <footer class="control-bar">
+        <div class="progress-track" id="progressTrack" title="Nhấn để tua video">
+            <div class="progress-fill" id="progressFill"></div>
+            <span class="scene-dot" style="left: 0%;"></span>
+            <span class="scene-dot" style="left: 20%;"></span>
+            <span class="scene-dot" style="left: 40%;"></span>
+            <span class="scene-dot" style="left: 60%;"></span>
+            <span class="scene-dot" style="left: 80%;"></span>
+        </div>
+
+        <div class="controls-row">
+            <div class="ctrl-group">
+                <button id="btnPrev" class="icon-btn" title="Cảnh trước">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button id="btnPlayPause" class="icon-btn play-btn" title="Phát / Tạm dừng">
+                    <svg id="iconPlay" width="22" height="22" fill="currentColor" viewBox="0 0 24 24" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="iconPause" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button id="btnNext" class="icon-btn" title="Cảnh tiếp">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+                <span id="timeDisplay" class="time-display">00:00 / 00:50</span>
+            </div>
+
+            <div class="scene-tabs">
+                <button class="scene-tab active" onclick="jumpToScene(0)">1. Mở đầu</button>
+                <button class="scene-tab" onclick="jumpToScene(1)">2. Đại số 1</button>
+                <button class="scene-tab" onclick="jumpToScene(2)">3. Đại số 2</button>
+                <button class="scene-tab" onclick="jumpToScene(3)">4. Hình học</button>
+                <button class="scene-tab" onclick="jumpToScene(4)">5. Tổng kết</button>
+            </div>
+
+            <div class="ctrl-group">
+                <button id="btnQuickQuiz" class="pill-btn btn-quiz-trigger" onclick="openQuizForCurrent()" title="Mở câu hỏi nhanh">
+                    <span>⚡</span><span class="pill-label">Câu hỏi nhanh</span>
+                </button>
+                <button id="btnSfx" class="pill-btn btn-toggle" onclick="toggleSfx()" title="Bật/Tắt âm hiệu">
+                    <span id="sfxIcon">🔔</span><span class="pill-label">Âm hiệu</span>
+                </button>
+                <button id="btnVoice" class="pill-btn btn-toggle off" onclick="toggleVoice()" title="Bật/Tắt thuyết minh tiếng Việt">
+                    <span id="voiceIcon">🗣️</span><span class="pill-label">Thuyết minh</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    const SCENES = [
+        {
+            badge: "Cảnh 1 / 5: Mở đầu",
+            duration: 10000,
+            script: "Chào mừng các em đến với chương trình Toán lớp 9, bộ sách Kết nối tri thức với cuộc sống. Cùng khám phá lộ trình chinh phục kỳ thi vào lớp 10 nhé."
+        },
+        {
+            badge: "Cảnh 2 / 5: Đại số – Phần 1",
+            duration: 10000,
+            script: "Đại số phần 1 gồm phương trình, hệ hai phương trình bậc nhất hai ẩn, bất đẳng thức, căn bậc hai và căn bậc ba với hằng đẳng thức quan trọng căn A bình phương bằng trị tuyệt đối của A."
+        },
+        {
+            badge: "Cảnh 3 / 5: Đại số – Phần 2",
+            duration: 10000,
+            script: "Đại số phần 2 giới thiệu hàm số y bằng a x bình phương có đồ thị là đường Parabol, phương trình bậc hai một ẩn, biệt thức đen-ta và định lí Vi-ét."
+        },
+        {
+            badge: "Cảnh 4 / 5: Hình học & Đo lường",
+            duration: 10000,
+            script: "Hình học và Đo lường gồm hệ thức lượng trong tam giác vuông sin, cos, tan, cot, đường tròn và vị trí tương đối, đa giác đều cùng ba hình khối trực quan: hình trụ, hình nón, hình cầu."
+        },
+        {
+            badge: "Cảnh 5 / 5: Thống kê, Xác suất & Lời nhắn",
+            duration: 10000,
+            script: "Cuối cùng là Thống kê và Xác suất: tần số, tần số tương đối và xác suất biến cố thực tế. Chúc các em học tốt Toán 9 và đạt kết quả cao trong kỳ thi vào lớp 10!"
+        }
+    ];
+
+    // Câu hỏi tương tác tự động ở cuối Cảnh 2 (index 1), Cảnh 3 (index 2) và Cảnh 4 (index 3)
+    const SCENE_QUIZZES = {
+        1: {
+            badge: "⚡ Câu hỏi nhanh sau Cảnh 2 (Đại số 1)",
+            q: "Giá trị của biểu thức √(3 − √10)² bằng bao nhiêu?",
+            options: ["3 − √10", "√10 − 3", "√10 + 3", "1"],
+            correct: 1,
+            explain: "Vì 3 = √9 < √10 nên 3 − √10 < 0. Do đó |3 − √10| = √10 − 3."
+        },
+        2: {
+            badge: "⚡ Câu hỏi nhanh sau Cảnh 3 (Đại số 2)",
+            q: "Đồ thị hàm số y = ax² (a ≠ 0) luôn nhận đường thẳng nào làm trục đối xứng?",
+            options: ["Trục hoành Ox", "Trục tung Oy", "Đường thẳng y = x", "Đường thẳng x = 1"],
+            correct: 1,
+            explain: "Parabol y = ax² luôn đi qua gốc O(0; 0) và nhận trục tung Oy làm trục đối xứng."
+        },
+        3: {
+            badge: "⚡ Câu hỏi nhanh sau Cảnh 4 (Hình học)",
+            q: "Trong tam giác vuông, tỉ số giữa cạnh đối và cạnh huyền của góc nhọn α là:",
+            options: ["sin α", "cos α", "tan α", "cot α"],
+            correct: 0,
+            explain: "Nhớ mẹo: Sin = đối / huyền, Cos = kề / huyền, Tan = đối / kề, Cot = kề / đối."
+        }
+    };
+
+    const TOTAL_DURATION = SCENES.reduce((sum, s) => sum + s.duration, 0);
+    let currentScene = 0;
+    let isPlaying = true;
+    let sfxEnabled = true;
+    let voiceEnabled = false;
+    let sceneElapsed = 0;
+    let lastTime = null;
+    let audioCtx = null;
+    let quizShown = {};
+
+    function playChime(freq = 587.33, dur = 0.16) {
+        if (!sfxEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function speakScene(idx) {
+        if (!voiceEnabled || !("speechSynthesis" in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(SCENES[idx].script);
+            u.lang = "vi-VN";
+            const voices = window.speechSynthesis.getVoices();
+            const vi = voices.find(v => v.lang && v.lang.toLowerCase().includes("vi"));
+            if (vi) u.voice = vi;
+            window.speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+
+    function formatTime(ms) {
+        const s = Math.floor(ms / 1000);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function showScene(idx) {
+        currentScene = idx;
+        sceneElapsed = 0;
+        closeQuiz();
+
+        document.querySelectorAll(".scene").forEach((el, i) => {
+            el.classList.toggle("active", i === idx);
+        });
+        document.querySelectorAll(".scene-tab").forEach((tab, i) => {
+            tab.classList.toggle("active", i === idx);
+        });
+        document.getElementById("sceneBadge").textContent = SCENES[idx].badge;
+
+        // Chạy lại animation vẽ nét SVG khi chuyển cảnh
+        const activeScene = document.getElementById(`scene-${idx}`);
+        activeScene.querySelectorAll(".draw-path").forEach(path => {
+            path.classList.remove("draw-path");
+            void path.offsetWidth;
+            path.classList.add("draw-path");
+        });
+
+        playChime(idx % 2 === 0 ? 587.33 : 659.25, 0.14);
+        speakScene(idx);
+    }
+
+    function jumpToScene(idx) {
+        showScene(Math.max(0, Math.min(SCENES.length - 1, idx)));
+    }
+
+    function restartVideo() {
+        quizShown = {};
+        showScene(0);
+        isPlaying = true;
+        updatePlayIcon();
+    }
+
+    function updatePlayIcon() {
+        document.getElementById("iconPlay").style.display = isPlaying ? "none" : "block";
+        document.getElementById("iconPause").style.display = isPlaying ? "block" : "none";
+    }
+
+    function openQuiz(sceneIdx) {
+        const q = SCENE_QUIZZES[sceneIdx];
+        if (!q) return;
+        isPlaying = false;
+        updatePlayIcon();
+
+        document.getElementById("quizBadge").textContent = q.badge;
+        document.getElementById("quizQ").textContent = q.q;
+        const wrap = document.getElementById("quizOpts");
+        wrap.innerHTML = "";
+        const fb = document.getElementById("quizFb");
+        fb.className = "quiz-fb";
+        fb.textContent = "";
+
+        q.options.forEach((optText, i) => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-opt";
+            btn.textContent = optText;
+            btn.onclick = () => {
+                wrap.querySelectorAll("button").forEach(b => b.classList.remove("correct", "wrong"));
+                if (i === q.correct) {
+                    btn.classList.add("correct");
+                    playChime(783.99, 0.22);
+                    setTimeout(() => playChime(1046.5, 0.24), 130);
+                    fb.className = "quiz-fb ok";
+                    fb.textContent = "🎉 Chính xác! " + q.explain;
+                } else {
+                    btn.classList.add("wrong");
+                    playChime(246.94, 0.25);
+                    fb.className = "quiz-fb err";
+                    fb.textContent = "❌ Chưa đúng rồi, em thử chọn lại nhé!";
+                }
+            };
+            wrap.appendChild(btn);
+        });
+
+        document.getElementById("quizOverlay").classList.add("open");
+    }
+
+    function openQuizForCurrent() {
+        if (SCENE_QUIZZES[currentScene]) openQuiz(currentScene);
+        else openQuiz(1); // Mặc định mở câu hỏi đầu tiên nếu đang ở Cảnh 1 hoặc 5
+    }
+
+    function closeQuiz() {
+        document.getElementById("quizOverlay").classList.remove("open");
+    }
+
+    function nextFromQuiz() {
+        closeQuiz();
+        if (currentScene < SCENES.length - 1) {
+            showScene(currentScene + 1);
+            isPlaying = true;
+            updatePlayIcon();
+        }
+    }
+
+    function tick(now) {
+        if (lastTime === null) lastTime = now;
+        const delta = now - lastTime;
+        lastTime = now;
+
+        if (isPlaying) {
+            sceneElapsed += delta;
+            if (sceneElapsed >= SCENES[currentScene].duration) {
+                sceneElapsed = SCENES[currentScene].duration;
+                if (SCENE_QUIZZES[currentScene] && !quizShown[currentScene]) {
+                    quizShown[currentScene] = true;
+                    openQuiz(currentScene);
+                } else if (currentScene < SCENES.length - 1) {
+                    showScene(currentScene + 1);
+                } else {
+                    isPlaying = false;
+                    updatePlayIcon();
+                }
+            }
+        }
+
+        const past = SCENES.slice(0, currentScene).reduce((sum, s) => sum + s.duration, 0);
+        const total = past + Math.min(sceneElapsed, SCENES[currentScene].duration);
+        document.getElementById("progressFill").style.width = `${(total / TOTAL_DURATION) * 100}%`;
+        document.getElementById("timeDisplay").textContent = `${formatTime(total)} / ${formatTime(TOTAL_DURATION)}`;
+
+        requestAnimationFrame(tick);
+    }
+
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+        if (!isPlaying && currentScene === SCENES.length - 1 && sceneElapsed >= SCENES[currentScene].duration) {
+            restartVideo();
+            return;
+        }
+        isPlaying = !isPlaying;
+        updatePlayIcon();
+        playChime(isPlaying ? 523.25 : 392.0, 0.12);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => jumpToScene(currentScene - 1));
+    document.getElementById("btnNext").addEventListener("click", () => jumpToScene(currentScene + 1));
+
+    document.getElementById("progressTrack").addEventListener("click", (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const target = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_DURATION;
+        let acc = 0;
+        for (let i = 0; i < SCENES.length; i++) {
+            if (target <= acc + SCENES[i].duration) {
+                showScene(i);
+                sceneElapsed = target - acc;
+                break;
+            }
+            acc += SCENES[i].duration;
+        }
+    });
+
+    function toggleSfx() {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById("sfxIcon").textContent = sfxEnabled ? "🔔" : "🔕";
+        document.getElementById("btnSfx").classList.toggle("off", !sfxEnabled);
+    }
+
+    function toggleVoice() {
+        voiceEnabled = !voiceEnabled;
+        document.getElementById("voiceIcon").textContent = voiceEnabled ? "🔊" : "🗣️";
+        document.getElementById("btnVoice").classList.toggle("off", !voiceEnabled);
+        if (voiceEnabled) speakScene(currentScene);
+        else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    window.onload = () => {
+        showScene(0);
+        requestAnimationFrame(tick);
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập HK1 Toán 9 – Câu 5: Diện Tích Hình Quạt Tròn &amp; Hình Vành Khuyên</title>
+  <!-- KaTeX chuẩn LaTeX (có cơ chế dự phòng MathML Core khi mở ngoại tuyến) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    /* ==========================================================================
+       1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (TỐI ƯU TRÌNH CHIẾU 16:9)
+       ========================================================================== */
+    :root {
+      --bg1: #eef6ff;
+      --bg2: #e0edff;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #d5e2f4;
+      --text: #0f172a;
+      --muted: #475569;
+
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --green: #059669;
+      --green-bg: #d1fae5;
+
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+
+      --rad-lg: 20px;
+      --rad-md: 14px;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tinh chỉnh kích thước KaTeX & MathML dễ đọc từ xa */
+    .katex { font-size: 1.18em; }
+    .katex-display { margin: 0.3em 0 !important; }
+    .math-hero .katex, .lab-formula .katex { font-size: 1.34em; }
+    math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.2em; }
+    .lab-formula math { font-size: 1.38em; }
+
+    /* ==========================================================================
+       2. HEADER & THANH ĐIỀU HƯỚNG 4 HOẠT ĐỘNG
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 48px; height: 46px; border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      color: #fff; font-size: 22px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-text span {
+      display: block; font-size: 0.78rem; font-weight: 800;
+      color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .brand-text h1 { font-size: 1.08rem; font-weight: 900; line-height: 1.2; }
+
+    .nav-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      border: 2px solid transparent; background: var(--soft); color: var(--muted);
+      font-family: inherit; font-size: 0.94rem; font-weight: 700;
+      padding: 9px 14px; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--primary-light); color: var(--primary-dark); }
+    .nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28); }
+    .nav-badge {
+      width: 23px; height: 23px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.09);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.84rem; font-weight: 800;
+    }
+    .nav-btn.active .nav-badge { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+    .header-tools { display: flex; gap: 8px; }
+    .tool-btn {
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      padding: 8px 12px; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tool-btn.muted { background: var(--err-bg); border-color: #fca5a5; color: var(--err); }
+
+    /* ==========================================================================
+       3. BỐ CỤC CHUNG, THẺ, NÚT BẤM & SUB-TABS
+       ========================================================================== */
+    .main-wrapper { max-width: 1460px; margin: 0 auto; padding: 18px 20px 28px; }
+    .activity-section { display: none; animation: fadeIn 0.28s ease; }
+    .activity-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .section-title { font-size: 1.48rem; font-weight: 900; }
+    .section-subtitle { font-size: 1rem; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--surface); border-radius: var(--rad-lg);
+      border: 1.5px solid var(--border); box-shadow: var(--shadow); padding: 20px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-family: inherit; font-size: 0.98rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; transition: all 0.18s; user-select: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary { background: var(--soft); color: var(--text); border: 2px solid var(--border); }
+    .btn-secondary:hover { background: var(--primary-light); border-color: #93c5fd; color: var(--primary-dark); }
+    .btn-secondary.active-pill { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sub-tabs {
+      display: inline-flex; background: var(--surface); padding: 6px;
+      border-radius: 14px; border: 2px solid var(--border); gap: 6px; flex-wrap: wrap;
+    }
+    .sub-tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.94rem; font-weight: 700;
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .sub-tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; animation: fadeIn 0.24s ease; }
+
+    .svg-box {
+      background: #fbfdff; border: 2px solid var(--border); border-radius: var(--rad-md);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+
+    .remember-box {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2px solid #93c5fd; border-radius: var(--rad-md);
+      padding: 15px 18px; margin-bottom: 16px;
+    }
+    .remember-box h4 { color: var(--primary-dark); font-size: 1.04rem; font-weight: 900; margin-bottom: 6px; }
+
+    .warn-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid #f59e0b; border-radius: var(--rad-md);
+      padding: 14px 16px; margin-bottom: 16px; color: #78350f;
+    }
+    .warn-box h4 { color: #b45309; font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; }
+
+    .feedback-box {
+      display: none; border-radius: var(--rad-md); padding: 13px 16px;
+      font-size: 1.03rem; font-weight: 700; margin: 12px 0;
+    }
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.ok { background: var(--ok-bg); border: 2px solid #86efac; color: #166534; }
+    .feedback-box.err { background: var(--err-bg); border: 2px solid #fca5a5; color: #991b1b; }
+
+    .solution-box {
+      display: none; background: #f8fafc; border: 2px dashed #94a3b8;
+      border-radius: var(--rad-md); padding: 15px 18px; margin-top: 12px;
+    }
+    .solution-box.show { display: block; animation: fadeIn 0.22s ease; }
+    .solution-box h4 { color: var(--primary-dark); font-size: 1.04rem; margin-bottom: 8px; }
+    .sol-line { font-size: 1.03rem; padding: 4.5px 0; font-weight: 600; }
+
+    /* ==========================================================================
+       4. HOẠT ĐỘNG 1: 3 THẺ TỔNG QUAN & PHÒNG THÍ NGHIỆM TRỰC QUAN
+       ========================================================================== */
+    .ov-card {
+      background: var(--surface); border-radius: var(--rad-lg);
+      border: 2px solid var(--border); border-top-width: 6px; padding: 16px 18px;
+    }
+    .ov-card.c1 { border-top-color: var(--orange); }
+    .ov-card.c2 { border-top-color: var(--primary); }
+    .ov-card.c3 { border-top-color: var(--green); }
+    .ov-title { font-size: 1.1rem; font-weight: 900; margin-bottom: 6px; }
+
+    .control-box {
+      background: var(--soft); border: 2px solid var(--border);
+      border-radius: var(--rad-md); padding: 14px 16px; margin-bottom: 12px;
+    }
+    .slider-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; margin-bottom: 6px; font-size: 0.96rem;
+    }
+    input[type="range"] {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: #cbd5e1; outline: none; accent-color: var(--primary); cursor: pointer;
+    }
+
+    .pill-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .pill-row .btn { padding: 7px 11px; font-size: 0.88rem; }
+
+    .lab-formula {
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
+      border-radius: 16px; padding: 16px 18px; text-align: center;
+    }
+    .lab-formula .lbl { font-size: 0.86rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+    .lab-formula .eq { color: #fde047; overflow-x: auto; }
+
+    /* ==========================================================================
+       5. HOẠT ĐỘNG 2: BƯỚC GIẢI TƯƠNG TÁC & BẢNG SO SÁNH LÀM TRÒN
+       ========================================================================== */
+    .step-card {
+      border: 2px solid var(--border); background: var(--soft); border-radius: 14px;
+      padding: 12px 15px; margin-bottom: 10px; opacity: 0.34; transition: all 0.22s;
+    }
+    .step-card.show-step { opacity: 1; background: #fff; }
+    .step-card.cur-step { opacity: 1; border-color: var(--primary); background: #eff6ff; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.14); }
+    .step-lbl { font-size: 0.86rem; font-weight: 900; color: var(--primary-dark); text-transform: uppercase; margin-bottom: 4px; }
+
+    .round-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.96rem; }
+    .round-table th, .round-table td { border: 2px solid var(--border); padding: 10px 12px; text-align: left; font-weight: 600; }
+    .round-table th { background: var(--primary-light); color: var(--primary-dark); font-weight: 900; }
+
+    /* ==========================================================================
+       6. HOẠT ĐỘNG 3: LUYỆN TẬP 6 CÂU
+       ========================================================================== */
+    .practice-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .q-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .q-pill {
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--surface); font-weight: 800; font-size: 1.08rem; cursor: pointer; color: var(--muted);
+    }
+    .q-pill.active { border-color: var(--primary); background: var(--primary); color: #fff; transform: scale(1.06); }
+    .q-pill.correct { border-color: var(--ok); background: var(--ok-bg); color: #166534; }
+    .q-pill.wrong { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+    .q-pill.active.correct { background: var(--ok); color: #fff; }
+    .q-pill.active.wrong { background: var(--err); color: #fff; }
+
+    .score-pill {
+      background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b;
+      color: #92400e; padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 1.04rem;
+    }
+
+    .mcq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .mcq-opt {
+      border: 2.5px solid var(--border); background: var(--soft); border-radius: 13px;
+      padding: 13px 15px; font-family: inherit; font-size: 1.08rem; font-weight: 800;
+      text-align: left; cursor: pointer; color: var(--text); display: flex; align-items: center; gap: 9px;
+      transition: all 0.16s;
+    }
+    .mcq-opt:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+    .mcq-opt.opt-ok { border-color: var(--ok); background: var(--ok-bg); color: #166534; }
+    .mcq-opt.opt-err { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+
+    /* ==========================================================================
+       7. HOẠT ĐỘNG 4: ĐẤU TRƯỜNG 2 VÒNG
+       ========================================================================== */
+    .game-hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .hud-stat { background: var(--soft); border: 2px solid var(--border); border-radius: var(--rad-md); padding: 10px; text-align: center; }
+    .hud-stat .label { font-size: 0.8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .hud-stat .value { font-size: 1.52rem; font-weight: 900; }
+    .hud-stat.timer .value { color: var(--err); }
+    .hud-stat.streak .value { color: var(--warn); }
+    .hud-stat.score .value { color: var(--primary); }
+
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #059669); width: 0%; transition: width 0.35s ease; }
+
+    .q-banner {
+      max-width: 780px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2.5px solid #93c5fd; border-radius: 18px; padding: 20px; text-align: center;
+    }
+
+    .exam-box {
+      background: #fffdf7; border: 2.5px solid #cbd5e1; border-radius: 18px; padding: 20px;
+    }
+    .exam-part {
+      background: #ffffff; border: 2px solid var(--border); border-radius: 14px;
+      padding: 15px 16px; margin-bottom: 14px;
+    }
+    .num-field {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--soft); border: 2.5px solid var(--border); border-radius: 12px; padding: 5px 12px;
+    }
+    .num-field:focus-within { border-color: var(--primary); background: #fff; }
+    .num-field input {
+      width: 105px; border: none; background: transparent;
+      font-family: inherit; font-size: 1.32rem; font-weight: 900; text-align: center; outline: none;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-3, .grid-2, .grid-main { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .main-wrapper { padding: 12px; }
+      .section-title { font-size: 1.24rem; }
+      .mcq-grid { grid-template-columns: 1fr; }
+      .game-hud { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== THANH ĐIỀU HƯỚNG TRÊN CÙNG ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">◔</div>
+        <div class="brand-text">
+          <span>Ôn tập Học kì I • Toán 9 • Chuẩn LaTeX</span>
+          <h1>Câu 5 (1,0 điểm): Diện Tích Hình Quạt Tròn &amp; Hình Vành Khuyên</h1>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng 4 hoạt động">
+        <button class="nav-btn active" data-target="act1"><span class="nav-badge">1</span> Khởi động</button>
+        <button class="nav-btn" data-target="act2"><span class="nav-badge">2</span> Công thức &amp; Kĩ năng</button>
+        <button class="nav-btn" data-target="act3"><span class="nav-badge">3</span> Luyện tập (6 câu)</button>
+        <button class="nav-btn" data-target="act4"><span class="nav-badge">4</span> Đấu trường 1,0đ</button>
+      </nav>
+
+      <div class="header-tools">
+        <button id="btnSound" class="tool-btn"><span id="soundIcon">🔊</span> <span id="soundLabel">Âm thanh</span></button>
+        <button id="btnFullscreen" class="tool-btn">⛶ Trình chiếu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- ====================================================================
+         HOẠT ĐỘNG 1: KHỞI ĐỘNG & PHÒNG THÍ NGHIỆM TRỰC QUAN
+         ==================================================================== -->
+    <section id="act1" class="activity-section active">
+      <div class="section-banner">
+        <div>
+          <h2 class="section-title">🎯 Hoạt động 1: Khởi động &amp; Phòng thí nghiệm Hình học trực quan</h2>
+          <p class="section-subtitle">Nhận diện 3 dạng bài Câu 5 trong bộ 10 đề HK1 Toán 9 và tương tác trực tiếp với bán kính, góc ở tâm.</p>
+        </div>
+      </div>
+
+      <!-- 3 thẻ tổng quan cấu trúc Câu 5 -->
+      <div class="grid-3">
+        <div class="ov-card c1">
+          <div class="ov-title" style="color: var(--orange);">Dạng 1: Hình quạt tròn</div>
+          <p style="font-size: 0.95rem; color: var(--muted); font-weight: 600;">
+            Quạt giấy, Bánh pizza, Bồn hoa quạt, Vòi phun nước — áp dụng <span data-tex="S_q = \dfrac{\pi R^2 n}{360}"></span>.
+          </p>
+        </div>
+        <div class="ov-card c2">
+          <div class="ov-title" style="color: var(--primary);">Dạng 2: Hình vành khuyên</div>
+          <p style="font-size: 0.95rem; color: var(--muted); font-weight: 600;">
+            Lối đi quanh bồn hoa, Đĩa CD, Sân khấu, Thành giếng, Vòng đệm — áp dụng <span data-tex="S_{vk} = \pi(R^2 - r^2)"></span>.
+          </p>
+        </div>
+        <div class="ov-card c3">
+          <div class="ov-title" style="color: var(--green);">Dạng 3: Kết hợp &amp; Thực tế</div>
+          <p style="font-size: 0.95rem; color: var(--muted); font-weight: 600;">
+            Cần gạt nước ô tô; bài toán tính chi phí, năng lượng và quy tắc <strong>làm tròn lên / xuống</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHÒNG THÍ NGHIỆM HÌNH HỌC TRỰC QUAN -->
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+          <h3 style="font-size: 1.24rem; font-weight: 900; color: var(--primary-dark);">
+            🧪 PHÒNG THÍ NGHIỆM HÌNH HỌC TRỰC QUAN
+          </h3>
+          <div class="sub-tabs">
+            <button class="sub-tab-btn active" data-lab="labSector">◔ Chế độ A: Hình quạt tròn</button>
+            <button class="sub-tab-btn" data-lab="labAnnulus">◎ Chế độ B: Hình vành khuyên</button>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ A: HÌNH QUẠT TRÒN -->
+        <div id="labSector" class="sub-panel active">
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgLabSector" viewBox="0 0 560 400" aria-label="Mô phỏng hình quạt tròn"></svg>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 800; font-size: 0.88rem; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
+                  Chọn giao diện thực tế:
+                </div>
+                <div class="pill-row" style="margin-top: 0; margin-bottom: 12px;" id="secThemeBtns">
+                  <button class="btn btn-secondary active-pill" onclick="setSecTheme('fan', this)">🪭 Quạt giấy</button>
+                  <button class="btn btn-secondary" onclick="setSecTheme('pizza', this)">🍕 Bánh Pizza</button>
+                  <button class="btn btn-secondary" onclick="setSecTheme('sprinkler', this)">💦 Vòi phun nước</button>
+                </div>
+
+                <div class="control-box">
+                  <div class="slider-head">
+                    <span>📏 Bán kính R (2 – 25):</span>
+                    <span id="secRLbl" style="color: var(--primary); font-size: 1.15rem;">15</span>
+                  </div>
+                  <input type="range" id="slSecR" min="2" max="25" value="15" step="1" />
+
+                  <div class="slider-head" style="margin-top: 12px;">
+                    <span>📐 Góc ở tâm n° (15° – 360°):</span>
+                    <span id="secNLbl" style="color: var(--orange); font-size: 1.15rem;">120°</span>
+                  </div>
+                  <input type="range" id="slSecN" min="15" max="360" value="120" step="5" />
+
+                  <div class="pill-row">
+                    <button class="btn btn-secondary" onclick="setSecN(45)">45°</button>
+                    <button class="btn btn-secondary" onclick="setSecN(110)">110°</button>
+                    <button class="btn btn-secondary" onclick="setSecN(120)">120°</button>
+                    <button class="btn btn-secondary" onclick="setSecN(135)">135°</button>
+                    <button class="btn btn-secondary" onclick="setSecN(150)">150°</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lab-formula">
+                <div class="lbl">Diện tích hình quạt tròn (với π ≈ 3,14)</div>
+                <div class="eq" id="secFormulaOut"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ B: HÌNH VÀNH KHUYÊN -->
+        <div id="labAnnulus" class="sub-panel">
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgLabAnnulus" viewBox="0 0 560 400" aria-label="Mô phỏng hình vành khuyên"></svg>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 800; font-size: 0.88rem; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
+                  Chọn giao diện thực tế:
+                </div>
+                <div class="pill-row" style="margin-top: 0; margin-bottom: 12px;" id="annThemeBtns">
+                  <button class="btn btn-secondary active-pill" onclick="setAnnTheme('path', this)">🌺 Lối đi bồn hoa</button>
+                  <button class="btn btn-secondary" onclick="setAnnTheme('cd', this)">💿 Đĩa CD</button>
+                  <button class="btn btn-secondary" onclick="setAnnTheme('well', this)">🧱 Thành giếng</button>
+                </div>
+
+                <div class="control-box">
+                  <div class="slider-head">
+                    <span style="color: var(--primary);">🔵 Bán kính ngoài R (3 – 15):</span>
+                    <span id="annRLbl" style="color: var(--primary); font-size: 1.15rem;">6.0</span>
+                  </div>
+                  <input type="range" id="slAnnR" min="30" max="150" value="60" step="5" />
+
+                  <div class="slider-head" style="margin-top: 12px;">
+                    <span style="color: var(--orange);">🔴 Bán kính trong r (1 – R − 0,5):</span>
+                    <span id="annrLbl" style="color: var(--orange); font-size: 1.15rem;">4.0</span>
+                  </div>
+                  <input type="range" id="slAnnr" min="10" max="55" value="40" step="5" />
+
+                  <div style="margin-top: 10px; font-weight: 800; color: var(--green); font-size: 1rem;">
+                    ↔ Bề rộng hình vành khuyên: <span id="annWidthLbl">d = R − r = 2,0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lab-formula">
+                <div class="lbl">Diện tích hình vành khuyên (với π ≈ 3,14)</div>
+                <div class="eq" id="annFormulaOut"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         HOẠT ĐỘNG 2: CÔNG THỨC TRỌNG TÂM & KĨ NĂNG CHỐT ĐIỂM (3 TAB)
+         ==================================================================== -->
+    <section id="act2" class="activity-section">
+      <div class="section-banner">
+        <div>
+          <h2 class="section-title">📘 Hoạt động 2: Công thức trọng tâm &amp; Kĩ năng chốt điểm</h2>
+          <p class="section-subtitle">Nắm chắc công thức chuẩn LaTeX, tránh lỗi sai kinh điển và hiểu rõ quy tắc làm tròn thực tế.</p>
+        </div>
+
+        <div class="sub-tabs" role="tablist">
+          <button class="sub-tab-btn active" data-kntab="kn1">1️⃣ 2.1 Hình quạt tròn</button>
+          <button class="sub-tab-btn" data-kntab="kn2">2️⃣ 2.2 Hình vành khuyên</button>
+          <button class="sub-tab-btn" data-kntab="kn3">3️⃣ 2.3 Cần gạt &amp; Làm tròn</button>
+        </div>
+      </div>
+
+      <!-- TAB 2.1: HÌNH QUẠT TRÒN (ĐỀ SỐ 1 - QUẠT GIẤY) -->
+      <div id="kn1" class="sub-panel active">
+        <div class="remember-box">
+          <h4>📌 Công thức ghi nhớ Hình quạt tròn (bán kính R, góc ở tâm n°)</h4>
+          <div class="math-hero" style="display: flex; gap: 32px; flex-wrap: wrap; align-items: center;">
+            <span data-tex="S_q = \dfrac{\pi R^2 n}{360}"></span>
+            <span data-tex="l = \dfrac{\pi R n}{180}"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgExFan" viewBox="0 0 520 340" aria-label="Minh họa quạt giấy Đề số 1"></svg>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px;">
+                  🪭 Ví dụ mẫu (Đề số 1): Quạt giấy R = 25 cm, n = 120°
+                </h3>
+
+                <div class="step-card" id="f1s1">
+                  <div class="step-lbl">Bước 1: Tính diện tích 1 mặt hình quạt tròn</div>
+                  <div data-tex="S_q = \dfrac{\pi R^2 n}{360} \approx \dfrac{3{,}14 \cdot 25^2 \cdot 120}{360} \approx {\color{#2563eb}654{,}2}\text{ cm}^2"></div>
+                </div>
+
+                <div class="step-card" id="f1s2">
+                  <div class="step-lbl">Bước 2: Bẫy "dán giấy cả 2 mặt" cho 100 chiếc quạt</div>
+                  <div data-tex="S_{\text{tổng}} = 100 \cdot {\color{#dc2626}2} \cdot 654{,}2 = 130\,840\text{ cm}^2"></div>
+                </div>
+
+                <div class="step-card" id="f1s3">
+                  <div class="step-lbl">Bước 3: Tính tiền mua giấy (200 đồng / 100 cm²)</div>
+                  <div data-tex="T = \dfrac{130\,840}{100} \cdot 200 = {\color{#16a34a}261\,680}\text{ đồng}"></div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button class="btn btn-primary" id="btnF1Next" style="flex: 1;">Bước tiếp theo →</button>
+                <button class="btn btn-secondary" id="btnF1Reset">↺ Làm lại</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2.2: HÌNH VÀNH KHUYÊN & CẠM BẪY (ĐỀ SỐ 2 - LỐI ĐI BỒN HOA) -->
+      <div id="kn2" class="sub-panel">
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div class="remember-box" style="margin-bottom: 0;">
+            <h4>📌 Công thức diện tích Hình vành khuyên</h4>
+            <div class="math-hero" data-tex="S_{vk} = \pi(R^2 - r^2) \quad (R > r > 0)"></div>
+          </div>
+
+          <div class="warn-box" style="margin-bottom: 0;">
+            <h4>⚠️ Cảnh báo 2 lỗi sai hay gặp nhất</h4>
+            <div style="font-size: 0.96rem; font-weight: 700;">
+              1) Cho bán kính trong <span data-tex="r"></span> và bề rộng lối đi <span data-tex="d"></span> ⇒ phải cộng <span data-tex="R = r + d"></span>.<br />
+              2) Cho <strong>đường kính</strong> ⇒ phải chia 2 tìm bán kính trước khi bình phương!
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgExPath" viewBox="0 0 520 350" aria-label="Minh họa lối đi quanh bồn hoa Đề số 2"></svg>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px;">
+                  🌺 Ví dụ mẫu (Đề số 2): Bồn hoa r = 4 m, lối đi rộng 2 m
+                </h3>
+
+                <div class="step-card" id="f2s1">
+                  <div class="step-lbl">Bước 1: Tìm bán kính ngoài R</div>
+                  <div data-tex="R = r + d = 4 + 2 = {\color{#2563eb}6}\text{ m}"></div>
+                </div>
+
+                <div class="step-card" id="f2s2">
+                  <div class="step-lbl">Bước 2: Tính diện tích lối đi hình vành khuyên</div>
+                  <div data-tex="S_{vk} = \pi(R^2 - r^2) \approx 3{,}14 \cdot (6^2 - 4^2) = {\color{#2563eb}62{,}80}\text{ m}^2"></div>
+                </div>
+
+                <div class="step-card" id="f2s3">
+                  <div class="step-lbl">Bước 3: Tính tổng chi phí lát gạch (250 000 đ/m²)</div>
+                  <div data-tex="T = 62{,}80 \cdot 250\,000 = {\color{#16a34a}15\,700\,000}\text{ đồng}"></div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button class="btn btn-primary" id="btnF2Next" style="flex: 1;">Bước tiếp theo →</button>
+                <button class="btn btn-secondary" id="btnF2Reset">↺ Làm lại</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2.3: DẠNG KẾT HỢP (CẦN GẠT NƯỚC) & QUY TẮC LÀM TRÒN -->
+      <div id="kn3" class="sub-panel">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgExWiper" viewBox="0 0 520 330" aria-label="Minh họa cần gạt nước ô tô Đề số 5"></svg>
+            </div>
+
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px;">
+                  🚗 Ví dụ mẫu (Đề số 5): Cần gạt nước R = 45 cm, r = 10 cm, n = 110°
+                </h3>
+
+                <div class="step-card" id="f3s1">
+                  <div class="step-lbl">Bước 1: Hiệu diện tích hai hình quạt đồng tâm</div>
+                  <div data-tex="S = S_{\text{lớn}} - S_{\text{nhỏ}} = \dfrac{\pi(R^2 - r^2)n}{360}"></div>
+                </div>
+
+                <div class="step-card" id="f3s2">
+                  <div class="step-lbl">Bước 2: Thay số và tính kết quả (π ≈ 3,14)</div>
+                  <div data-tex="S \approx \dfrac{3{,}14 \cdot (45^2 - 10^2) \cdot 110}{360} = \dfrac{3{,}14 \cdot 1925 \cdot 11}{36} \approx {\color{#16a34a}1846{,}9}\text{ cm}^2"></div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button class="btn btn-primary" id="btnF3Next" style="flex: 1;">Bước tiếp theo →</button>
+                <button class="btn btn-secondary" id="btnF3Reset">↺ Làm lại</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng so sánh 2 quy tắc làm tròn nguyên trong câu b -->
+        <div class="card">
+          <h3 style="font-size: 1.16rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px;">
+            ⚖️ Quy tắc làm tròn nguyên trong câu b thực tế (Không được nhầm!)
+          </h3>
+          <table class="round-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Quy tắc</th>
+                <th style="width: 34%;">Từ khóa nhận diện</th>
+                <th>Ví dụ trích từ bộ 10 đề HK1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color: var(--ok); font-weight: 900;">⬆️ Làm tròn LÊN</td>
+                <td><em>"cần mua <strong>ít nhất</strong> bao nhiêu..."</em> (hộp sơn, bụi hoa, viên gạch)</td>
+                <td>• Tính ra <strong>1,26</strong> hộp sơn ⇒ mua ít nhất <strong>2 hộp</strong>.<br />• Tính ra <strong>188,4</strong> bụi hoa ⇒ mua ít nhất <strong>189 bụi</strong>.</td>
+              </tr>
+              <tr>
+                <td style="color: var(--orange); font-weight: 900;">⬇️ Làm tròn XUỐNG</td>
+                <td><em>"chứa được <strong>tối đa</strong> bao nhiêu..."</em> (khán giả, học sinh, sản phẩm)</td>
+                <td>• Tính ra <strong>747,4</strong> khán giả ⇒ chứa tối đa <strong>747 khán giả</strong> (lấy phần nguyên).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         HOẠT ĐỘNG 3: LUYỆN TẬP THỰC CHIẾN TỪ BỘ 10 ĐỀ (6 CÂU)
+         ==================================================================== -->
+    <section id="act3" class="activity-section">
+      <div class="section-banner">
+        <div>
+          <h2 class="section-title">✏️ Hoạt động 3: Luyện tập thực chiến từ bộ 10 đề (6 câu)</h2>
+          <p class="section-subtitle">Mỗi câu có hình vẽ SVG minh họa riêng, chấm điểm tự động kèm lời giải chuẩn LaTeX.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="practice-topbar">
+          <div class="q-pills" id="qPills"></div>
+          <div class="score-pill">✅ Đã làm đúng: <span id="practiceCorrect">0</span> / 6 câu</div>
+        </div>
+
+        <div class="grid-main">
+          <div class="svg-box" style="min-height: 320px;">
+            <svg id="svgPractice" viewBox="0 0 520 340" aria-label="Hình minh họa câu hỏi luyện tập"></svg>
+          </div>
+
+          <div style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;" id="qTag"></div>
+              <div style="font-size: 1.1rem; font-weight: 800; margin-bottom: 14px;" id="qPrompt"></div>
+
+              <div class="mcq-grid" id="qOptions"></div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="btnCheckQ">✔ Kiểm tra đáp án</button>
+                <button class="btn btn-secondary" id="btnToggleSol">📖 Xem lời giải chi tiết</button>
+              </div>
+
+              <div class="feedback-box" id="qFeedback"></div>
+              <div class="solution-box" id="qSolution"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--border);">
+              <button class="btn btn-secondary" id="btnPrevQ">← Câu trước</button>
+              <button class="btn btn-primary" id="btnNextQ">Câu tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         HOẠT ĐỘNG 4: ĐẤU TRƯỜNG "KỸ SƯ THỰC TẾ" (2 VÒNG)
+         ==================================================================== -->
+    <section id="act4" class="activity-section">
+      <div class="section-banner">
+        <div>
+          <h2 class="section-title">🏆 Hoạt động 4: Đấu trường "Kỹ sư thực tế"</h2>
+          <p class="section-subtitle">Phản xạ nhanh 8 câu trong 15 giây/câu và giải trọn vẹn Đề mẫu Câu 5 (1,0 điểm — Đề số 7).</p>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-g4tab="round1">⚡ Vòng 1: Phản xạ nhanh (8 câu)</button>
+          <button class="sub-tab-btn" data-g4tab="round2">📝 Vòng 2: Đề mẫu Câu 5 (1,0 điểm)</button>
+        </div>
+      </div>
+
+      <!-- VÒNG 1: PHẢN XẠ NHANH (8 CÂU) -->
+      <div id="round1" class="sub-panel active">
+        <div class="card">
+          <div class="game-hud">
+            <div class="hud-stat"><div class="label">Câu hỏi</div><div class="value" id="gProgress">1 / 8</div></div>
+            <div class="hud-stat score"><div class="label">Điểm số</div><div class="value" id="gScore">0</div></div>
+            <div class="hud-stat streak"><div class="label">Chuỗi đúng 🔥</div><div class="value" id="gStreak">0</div></div>
+            <div class="hud-stat timer"><div class="label">Thời gian ⏱</div><div class="value" id="gTimer">15s</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="gBar"></div></div>
+
+          <div id="gStartView" style="text-align: center; padding: 28px 16px;">
+            <div style="font-size: 3.4rem; margin-bottom: 8px;">👷‍♂️📐🏆</div>
+            <h3 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 10px;">Đấu trường: "Kỹ sư Thực tế"</h3>
+            <p style="font-size: 1.04rem; color: var(--muted); max-width: 640px; margin: 0 auto 22px;">
+              Trả lời nhanh <strong>8 câu hỏi</strong> về công thức hình quạt tròn, hình vành khuyên, đổi đường kính và quy tắc làm tròn (<strong>15 giây/câu</strong>) để giành <strong>Huy hiệu Kỹ sư Vàng</strong>!
+            </p>
+            <button class="btn btn-primary" id="btnStartGame" style="font-size: 1.15rem; padding: 13px 32px;">🚀 Bắt đầu thi đấu</button>
+          </div>
+
+          <div id="gPlayView" style="display: none;">
+            <div class="q-banner">
+              <div id="gQText" style="font-size: 1.24rem; font-weight: 900; color: var(--text);"></div>
+            </div>
+            <div class="mcq-grid" id="gOpts" style="max-width: 780px; margin: 0 auto;"></div>
+            <div class="feedback-box" id="gExplain" style="max-width: 780px; margin: 14px auto 0; text-align: center;"></div>
+            <div style="text-align: center; margin-top: 14px;">
+              <button class="btn btn-primary" id="btnGameNext" style="display: none; padding: 12px 28px;">Câu tiếp theo →</button>
+            </div>
+          </div>
+
+          <div id="gEndView" style="display: none; text-align: center; padding: 28px 16px;">
+            <div id="gBadgeIcon" style="font-size: 3.8rem; margin-bottom: 6px;">🏆</div>
+            <h3 id="gBadgeTitle" style="font-size: 1.65rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 8px;"></h3>
+            <p id="gSummary" style="font-size: 1.1rem; color: var(--muted); margin-bottom: 20px;"></p>
+            <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="btnRestartGame">🔄 Chơi lại Vòng 1</button>
+              <button class="btn btn-warning" onclick="switchG4Tab('round2')">📝 Sang Vòng 2: Đề mẫu Câu 5 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VÒNG 2: ĐỀ MẪU CÂU 5 HOÀN CHỈNH (1,0 ĐIỂM — ĐỀ SỐ 7) -->
+      <div id="round2" class="sub-panel">
+        <div class="exam-box">
+          <div style="text-align: center; border-bottom: 2px dashed #94a3b8; padding-bottom: 12px; margin-bottom: 18px;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary); text-transform: uppercase;">ĐỀ THAM KHẢO SỐ 7 — TOÁN 9 HK1</div>
+            <h3 style="font-size: 1.38rem; font-weight: 900; margin-top: 4px;">CÂU 5 (1,0 ĐIỂM): Bồn hoa công viên hình quạt tròn</h3>
+          </div>
+
+          <div class="grid-main">
+            <div class="svg-box">
+              <svg id="svgExam7" viewBox="0 0 520 340" aria-label="Bồn hoa hình quạt tròn R = 6m, góc 150 độ"></svg>
+            </div>
+
+            <div>
+              <p style="font-size: 1.02rem; font-weight: 700; margin-bottom: 14px;">
+                Một bồn hoa công viên có dạng một hình quạt tròn bán kính <strong>R = 6 m</strong> và góc ở tâm bằng <strong>150°</strong>.
+              </p>
+
+              <div class="exam-part">
+                <div style="font-weight: 900; color: var(--primary-dark); margin-bottom: 8px;">
+                  a) (0,5 điểm) Tính diện tích bồn hoa (lấy π ≈ 3,14, làm tròn đến hàng phần mười):
+                </div>
+                <div class="num-field">
+                  <label for="ex7A" style="font-weight: 800;">S =</label>
+                  <input type="text" inputmode="decimal" id="ex7A" placeholder="?" autocomplete="off" />
+                  <span style="font-weight: 800; color: var(--muted);">m²</span>
+                </div>
+              </div>
+
+              <div class="exam-part">
+                <div style="font-weight: 900; color: var(--primary-dark); margin-bottom: 8px;">
+                  b) (0,5 điểm) Cứ mỗi m² trồng 4 bụi hoa hồng. Cần mua <strong>ít nhất</strong> bao nhiêu bụi hoa hồng (dùng kết quả đã làm tròn ở câu a)?
+                </div>
+                <div class="num-field">
+                  <label for="ex7B" style="font-weight: 800;">Số bụi =</label>
+                  <input type="number" id="ex7B" placeholder="?" autocomplete="off" />
+                  <span style="font-weight: 800; color: var(--muted);">bụi</span>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-success" id="btnSubmitExam7" style="flex: 1;">📩 Nộp bài chấm điểm</button>
+                <button class="btn btn-secondary" id="btnResetExam7">↺ Làm lại</button>
+              </div>
+
+              <div class="feedback-box" id="exam7Result"></div>
+              <div class="solution-box" id="exam7Sol"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. HIỂN THỊ CÔNG THỨC CHUẨN LATEX 2 LỚP (KATEX + FALLBACK MATHML CORE)
+       ========================================================================== */
+    function extractBraced(str, startIdx) {
+      if (str[startIdx] !== '{') return null;
+      let depth = 0;
+      for (let i = startIdx; i < str.length; i++) {
+        if (str[i] === '{') depth++;
+        else if (str[i] === '}') {
+          depth--;
+          if (depth === 0) return { content: str.slice(startIdx + 1, i), end: i + 1 };
+        }
+      }
+      return null;
+    }
+
+    function latexInnerToMathML(src) {
+      let out = '', i = 0;
+      while (i < src.length) {
+        if (src.startsWith('\\dfrac', i) || src.startsWith('\\frac', i)) {
+          const len = src.startsWith('\\dfrac', i) ? 6 : 5;
+          const a = extractBraced(src, i + len);
+          const b = a ? extractBraced(src, a.end) : null;
+          if (a && b) {
+            out += `<mfrac><mrow>${latexInnerToMathML(a.content)}</mrow><mrow>${latexInnerToMathML(b.content)}</mrow></mfrac>`;
+            i = b.end; continue;
+          }
+        }
+        if (src.startsWith('\\color', i)) {
+          const col = extractBraced(src, i + 6);
+          if (col) {
+            out += `<mstyle mathcolor="${col.content}">${latexInnerToMathML(src.slice(col.end))}</mstyle>`;
+            break;
+          }
+        }
+        if (src.startsWith('\\text', i)) {
+          const t = extractBraced(src, i + 5);
+          if (t) { out += `<mtext>${t.content}</mtext>`; i = t.end; continue; }
+        }
+        if (src[i] === '{') {
+          const blk = extractBraced(src, i);
+          if (blk) { out += `<mrow>${latexInnerToMathML(blk.content)}</mrow>`; i = blk.end; continue; }
+        }
+        if (src[i] === '^' || src[i] === '_') {
+          const tag = src[i] === '^' ? 'msup' : 'msub';
+          let sub = '';
+          if (src[i + 1] === '{') {
+            const e = extractBraced(src, i + 1);
+            if (e) { sub = latexInnerToMathML(e.content); i = e.end; } else i++;
+          } else {
+            sub = `<mn>${src[i + 1] || ''}</mn>`; i += 2;
+          }
+          out = out.replace(/(<m[a-z]+[^>]*>.*?<\/m[a-z]+>)$/, `<${tag}>$1<mrow>${sub}</mrow></${tag}>`);
+          continue;
+        }
+        if (src[i] === '\\') {
+          const m = src.slice(i).match(/^\\([a-zA-Z]+|,|;)/);
+          if (m) {
+            const map = { pi: '<mi>π</mi>', cdot: '<mo>·</mo>', approx: '<mo>≈</mo>', quad: '<mspace width="1em"/>', ',': '<mspace width="0.16em"/>', ';': '<mspace width="0.25em"/>' };
+            out += map[m[1]] !== undefined ? map[m[1]] : '';
+            i += m[0].length; continue;
+          }
+        }
+        const ch = src[i];
+        if (/\d/.test(ch)) {
+          const num = src.slice(i).match(/^\d+/)[0];
+          out += `<mn>${num}</mn>`; i += num.length;
+        } else if (/[a-zA-Z]/.test(ch)) {
+          out += `<mi>${ch}</mi>`; i++;
+        } else if (/\s/.test(ch)) {
+          i++;
+        } else {
+          out += `<mo>${ch === '-' ? '−' : ch}</mo>`; i++;
+        }
+      }
+      return out;
+    }
+
+    function renderMath(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === 'function') {
+        try { return window.katex.renderToString(latex, { throwOnError: false, displayMode }); } catch (_) {}
+      }
+      return `<math xmlns="http://www.w3.org/1998/Math/MathML" display="${displayMode ? 'block' : 'inline'}"><mrow>${latexInnerToMathML(latex)}</mrow></math>`;
+    }
+
+    function renderAllStaticMath() {
+      document.querySelectorAll('[data-tex]').forEach(el => {
+        el.innerHTML = renderMath(el.getAttribute('data-tex'), el.getAttribute('data-display') === 'true');
+      });
+    }
+
+    function fmtVN(num, decimals = 1) {
+      return num.toFixed(decimals).replace('.', '{,}');
+    }
+
+    /* ==========================================================================
+       2. ÂM THANH PHẢN HỒI WEB AUDIO API
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null, enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(f, dur, type = 'sine', vol = 0.13, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + dur + 0.02);
+        } catch (_) {}
+      },
+      click() { this.tone(560, 0.06, 'triangle', 0.09); },
+      step()  { this.tone(440, 0.08, 'sine', 0.11); this.tone(620, 0.1, 'sine', 0.11, 0.05); },
+      ok()    { this.tone(523, 0.11, 'sine', 0.14, 0); this.tone(659, 0.11, 'sine', 0.14, 0.08); this.tone(784, 0.2, 'sine', 0.15, 0.16); },
+      err()   { this.tone(240, 0.13, 'sawtooth', 0.09, 0); this.tone(185, 0.18, 'sawtooth', 0.09, 0.11); },
+      tick()  { this.tone(820, 0.04, 'sine', 0.06); },
+      win()   { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.15, i * 0.09)); }
+    };
+
+    const btnSound = document.getElementById('btnSound');
+    btnSound.addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('soundIcon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = SoundFX.enabled ? 'Âm thanh' : 'Đã tắt';
+      btnSound.classList.toggle('muted', !SoundFX.enabled);
+      if (SoundFX.enabled) SoundFX.click();
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      SoundFX.click();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    /* ==========================================================================
+       3. ĐIỀU HƯỚNG 4 HOẠT ĐỘNG & TAB CON
+       ========================================================================== */
+    function switchAct(id) {
+      SoundFX.click();
+      if (id !== 'act4' && gTimerId) { clearInterval(gTimerId); gTimerId = null; }
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      document.querySelectorAll('.activity-section').forEach(s => s.classList.toggle('active', s.id === id));
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchAct(b.dataset.target)));
+
+    document.querySelectorAll('[data-lab]').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.click();
+        const id = b.dataset.lab;
+        document.querySelectorAll('[data-lab]').forEach(x => x.classList.toggle('active', x === b));
+        ['labSector', 'labAnnulus'].forEach(t => document.getElementById(t).classList.toggle('active', t === id));
+      });
+    });
+
+    document.querySelectorAll('[data-kntab]').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.click();
+        const id = b.dataset.kntab;
+        document.querySelectorAll('[data-kntab]').forEach(x => x.classList.toggle('active', x === b));
+        ['kn1', 'kn2', 'kn3'].forEach(t => document.getElementById(t).classList.toggle('active', t === id));
+      });
+    });
+
+    function switchG4Tab(id) {
+      SoundFX.click();
+      if (id !== 'round1' && gTimerId) { clearInterval(gTimerId); gTimerId = null; }
+      document.querySelectorAll('[data-g4tab]').forEach(x => x.classList.toggle('active', x.dataset.g4tab === id));
+      document.getElementById('round1').classList.toggle('active', id === 'round1');
+      document.getElementById('round2').classList.toggle('active', id === 'round2');
+    }
+    document.querySelectorAll('[data-g4tab]').forEach(b => b.addEventListener('click', () => switchG4Tab(b.dataset.g4tab)));
+
+    /* ==========================================================================
+       4. TIỆN ÍCH VẼ HÌNH QUẠT TRÒN & HÌNH VÀNH KHUYÊN SVG
+       ========================================================================== */
+    function sectorPath(cx, cy, r, deg) {
+      if (deg >= 360) {
+        return `M ${cx} ${cy - r} A ${r} ${r} 0 1 0 ${cx} ${cy + r} A ${r} ${r} 0 1 0 ${cx} ${cy - r} Z`;
+      }
+      const startDeg = -90 - deg / 2;
+      const endDeg = -90 + deg / 2;
+      const rad1 = (startDeg * Math.PI) / 180;
+      const rad2 = (endDeg * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(rad1), y1 = cy + r * Math.sin(rad1);
+      const x2 = cx + r * Math.cos(rad2), y2 = cy + r * Math.sin(rad2);
+      const largeArc = deg > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+    }
+
+    function arcOnlyPath(cx, cy, r, deg) {
+      const startDeg = -90 - deg / 2;
+      const endDeg = -90 + deg / 2;
+      const rad1 = (startDeg * Math.PI) / 180;
+      const rad2 = (endDeg * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(rad1), y1 = cy + r * Math.sin(rad1);
+      const x2 = cx + r * Math.cos(rad2), y2 = cy + r * Math.sin(rad2);
+      const largeArc = deg > 180 ? 1 : 0;
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
+    /* ==========================================================================
+       5. HOẠT ĐỘNG 1: PHÒNG THÍ NGHIỆM TRỰC QUAN (QUẠT TRÒN & VÀNH KHUYÊN)
+       ========================================================================== */
+    let secTheme = 'fan';
+    let annTheme = 'path';
+
+    function setSecTheme(t, btn) {
+      SoundFX.click();
+      secTheme = t;
+      document.querySelectorAll('#secThemeBtns .btn').forEach(b => b.classList.toggle('active-pill', b === btn));
+      renderLabSector();
+    }
+
+    function setSecN(deg) {
+      SoundFX.click();
+      document.getElementById('slSecN').value = deg;
+      renderLabSector();
+    }
+
+    function renderLabSector() {
+      const R = Number(document.getElementById('slSecR').value);
+      const n = Number(document.getElementById('slSecN').value);
+      document.getElementById('secRLbl').textContent = R;
+      document.getElementById('secNLbl').textContent = `${n}°`;
+
+      const area = (3.14 * R * R * n) / 360;
+      document.getElementById('secFormulaOut').innerHTML = renderMath(
+        `S_q = \\dfrac{\\pi R^2 n}{360} \\approx \\dfrac{3{,}14 \\cdot ${R}^2 \\cdot ${n}}{360} \\approx ${fmtVN(area, 1)}`,
+        true
+      );
+
+      const cx = 280, cy = n > 190 ? 205 : 295;
+      const rPx = 62 + ((R - 2) / 23) * 105;
+
+      const styles = {
+        fan:       { fill: '#dbeafe', stroke: '#1d4ed8', arcCol: '#ea580c', extra: '' },
+        pizza:     { fill: '#fef08a', stroke: '#b45309', arcCol: '#dc2626', extra: '' },
+        sprinkler: { fill: '#bbf7d0', stroke: '#059669', arcCol: '#0284c7', extra: '' }
+      }[secTheme];
+
+      // Trang trí nhẹ theo giao diện
+      let decor = '';
+      if (secTheme === 'fan' && n < 360) {
+        const ribs = 6;
+        for (let k = 1; k < ribs; k++) {
+          const deg = -90 - n / 2 + (n * k) / ribs;
+          const rad = (deg * Math.PI) / 180;
+          decor += `<line x1="${cx}" y1="${cy}" x2="${(cx + rPx * Math.cos(rad)).toFixed(1)}" y2="${(cy + rPx * Math.sin(rad)).toFixed(1)}" stroke="#93c5fd" stroke-width="1.6" />`;
+        }
+      } else if (secTheme === 'pizza') {
+        decor = `<path d="${arcOnlyPath(cx, cy, rPx - 6, Math.min(359, n))}" fill="none" stroke="#d97706" stroke-width="11" stroke-linecap="round" opacity="0.65" />`;
+      }
+
+      document.getElementById('svgLabSector').innerHTML = `
+        <rect width="560" height="400" fill="#fbfdff" />
+        <path d="${sectorPath(cx, cy, rPx, n)}" fill="${styles.fill}" stroke="${styles.stroke}" stroke-width="3.5" stroke-linejoin="round" />
+        ${decor}
+        ${n < 360 ? `<path d="${arcOnlyPath(cx, cy, Math.min(44, rPx * 0.42), n)}" fill="none" stroke="${styles.arcCol}" stroke-width="3" />` : ''}
+        <circle cx="${cx}" cy="${cy}" r="5.5" fill="#0f172a" />
+        <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">O</text>
+        <text x="${cx}" y="${cy - Math.min(54, rPx * 0.5)}" text-anchor="middle" font-size="18" font-weight="900" fill="${styles.arcCol}">${n}°</text>
+        <text x="${cx + rPx * 0.62}" y="${cy - 8}" font-size="17" font-weight="900" fill="${styles.stroke}">R = ${R}</text>
+      `;
+    }
+
+    document.getElementById('slSecR').addEventListener('input', renderLabSector);
+    document.getElementById('slSecN').addEventListener('input', renderLabSector);
+
+    function setAnnTheme(t, btn) {
+      SoundFX.click();
+      annTheme = t;
+      document.querySelectorAll('#annThemeBtns .btn').forEach(b => b.classList.toggle('active-pill', b === btn));
+      renderLabAnnulus();
+    }
+
+    function renderLabAnnulus() {
+      const slR = document.getElementById('slAnnR');
+      const slr = document.getElementById('slAnnr');
+      const R = Number(slR.value) / 10;
+      const maxr = Math.max(10, Number(slR.value) - 5);
+      slr.max = maxr;
+      if (Number(slr.value) > maxr) slr.value = maxr;
+      const r = Number(slr.value) / 10;
+      const d = R - r;
+
+      document.getElementById('annRLbl').textContent = R.toFixed(1).replace('.', ',');
+      document.getElementById('annrLbl').textContent = r.toFixed(1).replace('.', ',');
+      document.getElementById('annWidthLbl').textContent = `d = R − r = ${d.toFixed(1).replace('.', ',')}`;
+
+      const area = 3.14 * (R * R - r * r);
+      document.getElementById('annFormulaOut').innerHTML = renderMath(
+        `S_{vk} = \\pi(R^2 - r^2) \\approx 3{,}14 \\cdot (${fmtVN(R, 1)}^2 - ${fmtVN(r, 1)}^2) \\approx ${fmtVN(area, 2)}`,
+        true
+      );
+
+      const cx = 280, cy = 200;
+      const scale = 155 / 15;
+      const rOut = Math.max(38, R * scale);
+      const rIn = Math.max(14, r * scale);
+
+      const themes = {
+        path: { ring: '#cbd5e1', inner: '#86efac', stroke: '#1e293b' },
+        cd:   { ring: '#bfdbfe', inner: '#ffffff', stroke: '#1d4ed8' },
+        well: { ring: '#fed7aa', inner: '#7dd3fc', stroke: '#9a3412' }
+      }[annTheme];
+
+      document.getElementById('svgLabAnnulus').innerHTML = `
+        <rect width="560" height="400" fill="#fbfdff" />
+        <circle cx="${cx}" cy="${cy}" r="${rOut.toFixed(1)}" fill="${themes.ring}" stroke="${themes.stroke}" stroke-width="3.5" />
+        <circle cx="${cx}" cy="${cy}" r="${rIn.toFixed(1)}" fill="${themes.inner}" stroke="${themes.stroke}" stroke-width="3" />
+        <!-- Bán kính ngoài R -->
+        <line x1="${cx}" y1="${cy}" x2="${(cx + rOut * 0.94).toFixed(1)}" y2="${(cy - rOut * 0.34).toFixed(1)}" stroke="#2563eb" stroke-width="3" />
+        <text x="${(cx + rOut + 12).toFixed(1)}" y="${(cy - rOut * 0.34 + 6).toFixed(1)}" font-size="16" font-weight="900" fill="#1d4ed8">R = ${R.toFixed(1).replace('.', ',')}</text>
+        <!-- Bán kính trong r -->
+        <line x1="${cx}" y1="${cy}" x2="${(cx - rIn * 0.85).toFixed(1)}" y2="${(cy - rIn * 0.52).toFixed(1)}" stroke="#ea580c" stroke-width="3" />
+        <text x="${(cx - rOut - 12).toFixed(1)}" y="${(cy - 30).toFixed(1)}" text-anchor="end" font-size="16" font-weight="900" fill="#c2410c">r = ${r.toFixed(1).replace('.', ',')}</text>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#0f172a" />
+        <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">O</text>
+      `;
+    }
+
+    document.getElementById('slAnnR').addEventListener('input', renderLabAnnulus);
+    document.getElementById('slAnnr').addEventListener('input', renderLabAnnulus);
+
+    /* ==========================================================================
+       6. HOẠT ĐỘNG 2: 3 VÍ DỤ TƯƠNG TÁC TỪNG BƯỚC & HÌNH MINH HỌA SVG
+       ========================================================================== */
+    function setupStepper(prefix, maxStep, btnNextId, btnResetId) {
+      let cur = 0;
+      const update = () => {
+        for (let i = 1; i <= maxStep; i++) {
+          const el = document.getElementById(`${prefix}${i}`);
+          el.classList.toggle('show-step', i <= cur);
+          el.classList.toggle('cur-step', i === cur);
+        }
+        document.getElementById(btnNextId).disabled = cur === maxStep;
+      };
+      document.getElementById(btnNextId).addEventListener('click', () => {
+        if (cur < maxStep) { cur++; SoundFX.step(); update(); if (cur === maxStep) SoundFX.ok(); }
+      });
+      document.getElementById(btnResetId).addEventListener('click', () => {
+        cur = 0; SoundFX.click(); update();
+      });
+      update();
+    }
+
+    function drawStaticExamplesSVG() {
+      // Hình Tab 2.1: Quạt giấy R = 25 cm, 120°
+      document.getElementById('svgExFan').innerHTML = `
+        <rect width="520" height="340" fill="#fbfdff" />
+        <path d="${sectorPath(260, 275, 195, 120)}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="${arcOnlyPath(260, 275, 58, 120)}" fill="none" stroke="#ea580c" stroke-width="3" />
+        <circle cx="260" cy="275" r="5" fill="#0f172a" />
+        <text x="260" y="302" text-anchor="middle" font-size="19" font-weight="900">O</text>
+        <text x="260" y="205" text-anchor="middle" font-size="19" font-weight="900" fill="#ea580c">120°</text>
+        <text x="400" y="245" font-size="18" font-weight="900" fill="#1d4ed8">R = 25 cm</text>
+      `;
+
+      // Hình Tab 2.2: Lối đi quanh bồn hoa r = 4m, R = 6m
+      document.getElementById('svgExPath').innerHTML = `
+        <rect width="520" height="350" fill="#fbfdff" />
+        <circle cx="260" cy="175" r="132" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5" />
+        <circle cx="260" cy="175" r="88" fill="#86efac" stroke="#15803d" stroke-width="3" />
+        <line x1="260" y1="175" x2="384" y2="132" stroke="#2563eb" stroke-width="3" />
+        <line x1="260" y1="175" x2="184" y2="130" stroke="#dc2626" stroke-width="3" />
+        <circle cx="260" cy="175" r="5" fill="#0f172a" />
+        <text x="260" y="198" text-anchor="middle" font-size="18" font-weight="900">O</text>
+        <text x="405" y="135" font-size="17" font-weight="900" fill="#1d4ed8">R = 6 m</text>
+        <text x="95" y="128" font-size="17" font-weight="900" fill="#dc2626">r = 4 m</text>
+        <text x="260" y="334" text-anchor="middle" font-size="15" font-weight="800" fill="#475569">Bề rộng lối đi d = 2 m ⇒ R = 4 + 2 = 6 m</text>
+      `;
+
+      // Hình Tab 2.3: Cần gạt nước ô tô R = 45 cm, r = 10 cm, n = 110°
+      document.getElementById('svgExWiper').innerHTML = `
+        <rect width="520" height="330" fill="#fbfdff" />
+        <path d="${sectorPath(260, 275, 210, 110)}" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5" />
+        <path d="${sectorPath(260, 275, 58, 110)}" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+        <path d="${arcOnlyPath(260, 275, 36, 110)}" fill="none" stroke="#dc2626" stroke-width="2.6" />
+        <circle cx="260" cy="275" r="5" fill="#0f172a" />
+        <text x="260" y="302" text-anchor="middle" font-size="18" font-weight="900">O</text>
+        <text x="260" y="175" text-anchor="middle" font-size="19" font-weight="900" fill="#dc2626">110°</text>
+        <text x="415" y="218" font-size="17" font-weight="900" fill="#0369a1">R = 45 cm</text>
+        <text x="115" y="255" font-size="16" font-weight="900" fill="#dc2626">r = 10 cm</text>
+      `;
+    }
+
+    /* ==========================================================================
+       7. HOẠT ĐỘNG 3: LUYỆN TẬP THỰC CHIẾN TỪ BỘ 10 ĐỀ (6 CÂU)
+       ========================================================================== */
+    const PRACTICE_QS = [
+      {
+        tag: 'Câu 1 / 6 • Bánh Pizza (Đề số 3)',
+        prompt: 'Một miếng bánh pizza hình quạt tròn bán kính R = 18 cm, góc ở tâm 45°. Tính diện tích bề mặt 1 miếng bánh (lấy π ≈ 3,14, làm tròn đến hàng phần mười).',
+        opts: ['127{,}2\\text{ cm}^2', '127{,}1\\text{ cm}^2', '254{,}3\\text{ cm}^2', '63{,}6\\text{ cm}^2'],
+        ans: 0,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <path d="${sectorPath(260, 285, 220, 45)}" fill="#fef08a" stroke="#b45309" stroke-width="3.5" />
+            <path d="${arcOnlyPath(260, 285, 65, 45)}" fill="none" stroke="#dc2626" stroke-width="3" />
+            <text x="260" y="310" text-anchor="middle" font-size="18" font-weight="900">O</text>
+            <text x="260" y="202" text-anchor="middle" font-size="18" font-weight="900" fill="#dc2626">45°</text>
+            <text x="355" y="205" font-size="17" font-weight="900" fill="#b45309">R = 18 cm</text>`;
+        },
+        sol: () => [
+          `Áp dụng công thức diện tích hình quạt tròn: ${renderMath('S = \\dfrac{\\pi R^2 n}{360}')}.`,
+          `Thay số: ${renderMath('S \\approx \\dfrac{3{,}14 \\cdot 18^2 \\cdot 45}{360} = 127{,}17 \\approx 127{,}2\\text{ cm}^2')}.`
+        ]
+      },
+      {
+        tag: 'Câu 2 / 6 • Đĩa CD (Đề số 4)',
+        prompt: 'Một đĩa CD có dạng hình vành khuyên với bán kính đường tròn lớn R = 6 cm và bán kính lỗ tròn ở giữa r = 1,5 cm. Tính diện tích 1 mặt đĩa CD (lấy π ≈ 3,14, làm tròn đến hàng phần trăm).',
+        opts: ['105{,}97\\text{ cm}^2', '105{,}98\\text{ cm}^2', '113{,}04\\text{ cm}^2', '98{,}91\\text{ cm}^2'],
+        ans: 1,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <circle cx="260" cy="170" r="130" fill="#dbeafe" stroke="#1e293b" stroke-width="3.5" />
+            <circle cx="260" cy="170" r="34" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+            <line x1="260" y1="170" x2="384" y2="132" stroke="#2563eb" stroke-width="3" />
+            <line x1="260" y1="170" x2="232" y2="152" stroke="#dc2626" stroke-width="3" />
+            <text x="398" y="136" font-size="17" font-weight="900" fill="#1d4ed8">R = 6 cm</text>
+            <text x="115" y="130" font-size="17" font-weight="900" fill="#dc2626">r = 1,5 cm</text>`;
+        },
+        sol: () => [
+          `Diện tích 1 mặt đĩa CD là: ${renderMath('S_{vk} = \\pi(R^2 - r^2) \\approx 3{,}14 \\cdot (6^2 - 1{,}5^2)')}.`,
+          `Tính toán: ${renderMath('3{,}14 \\cdot (36 - 2{,}25) = 3{,}14 \\cdot 33{,}75 = 105{,}975 \\approx 105{,}98\\text{ cm}^2')}.`
+        ]
+      },
+      {
+        tag: 'Câu 3 / 6 • Vòi phun nước (Đề số 9)',
+        prompt: 'Một vòi phun nước tưới cỏ tự động quay được góc ở tâm 135° và phun xa tối đa R = 8 m. Tính diện tích thảm cỏ được tưới ướt (lấy π ≈ 3,14, làm tròn đến hàng phần mười).',
+        opts: ['75{,}3\\text{ m}^2', '75{,}4\\text{ m}^2', '150{,}7\\text{ m}^2', '50{,}2\\text{ m}^2'],
+        ans: 1,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <path d="${sectorPath(260, 275, 195, 135)}" fill="#bbf7d0" stroke="#059669" stroke-width="3.5" />
+            <path d="${arcOnlyPath(260, 275, 58, 135)}" fill="none" stroke="#dc2626" stroke-width="3" />
+            <text x="260" y="302" text-anchor="middle" font-size="18" font-weight="900">O</text>
+            <text x="260" y="205" text-anchor="middle" font-size="19" font-weight="900" fill="#dc2626">135°</text>
+            <text x="410" y="242" font-size="18" font-weight="900" fill="#047857">R = 8 m</text>`;
+        },
+        sol: () => [
+          `Diện tích thảm cỏ hình quạt tròn là: ${renderMath('S = \\dfrac{\\pi R^2 n}{360} \\approx \\dfrac{3{,}14 \\cdot 8^2 \\cdot 135}{360}')}.`,
+          `Kết quả: ${renderMath('S \\approx 3{,}14 \\cdot 24 = 75{,}36 \\approx 75{,}4\\text{ m}^2')}.`
+        ]
+      },
+      {
+        tag: 'Câu 4 / 6 • Khán đài sân khấu (Đề số 6)',
+        prompt: 'Sân khấu tròn r = 5 m, khán đài vành khuyên R = 12 m có diện tích đã làm tròn là 373,7 m². Biết mỗi khán giả cần 0,5 m², hỏi khán đài chứa được TỐI ĐA bao nhiêu khán giả?',
+        opts: ['747\\text{ khán giả}', '748\\text{ khán giả}', '186\\text{ khán giả}', '187\\text{ khán giả}'],
+        ans: 0,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <circle cx="260" cy="170" r="132" fill="#e0e7ff" stroke="#1e293b" stroke-width="3.5" />
+            <circle cx="260" cy="170" r="56" fill="#fef3c7" stroke="#b45309" stroke-width="3" />
+            <text x="260" y="176" text-anchor="middle" font-size="15" font-weight="900" fill="#92400e">Sân khấu</text>
+            <text x="405" y="135" font-size="16" font-weight="900" fill="#1d4ed8">R = 12 m</text>
+            <text x="95" y="130" font-size="16" font-weight="900" fill="#dc2626">r = 5 m</text>`;
+        },
+        sol: () => [
+          `Số khán giả tối đa tính bằng: ${renderMath('\\dfrac{373{,}7}{0{,}5} = 747{,}4')}.`,
+          `Vì đề hỏi <strong>tối đa</strong> nên làm tròn XUỐNG (lấy phần nguyên): <strong>747 khán giả</strong>.`
+        ]
+      },
+      {
+        tag: 'Câu 5 / 6 • Thành giếng (Đề số 10)',
+        prompt: 'Miệng giếng có đường kính 1,6 m, thành giếng vành khuyên rộng 0,4 m (diện tích bề mặt 2,51 m²). Biết 1 hộp sơn dùng được cho 2 m², cần mua ÍT NHẤT bao nhiêu hộp sơn?',
+        opts: ['1\\text{ hộp sơn}', '2\\text{ hộp sơn}', '3\\text{ hộp sơn}', '4\\text{ hộp sơn}'],
+        ans: 1,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <circle cx="260" cy="170" r="126" fill="#fed7aa" stroke="#9a3412" stroke-width="3.5" />
+            <circle cx="260" cy="170" r="84" fill="#7dd3fc" stroke="#0369a1" stroke-width="3" />
+            <text x="260" y="175" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">r = 0,8 m</text>
+            <text x="400" y="138" font-size="16" font-weight="900" fill="#9a3412">R = 1,2 m</text>`;
+        },
+        sol: () => [
+          `Bán kính trong ${renderMath('r = 1{,}6 : 2 = 0{,}8\\text{ m}')}; bán kính ngoài ${renderMath('R = 0{,}8 + 0{,}4 = 1{,}2\\text{ m}')}.`,
+          `Số hộp sơn cần dùng: ${renderMath('2{,}51 : 2 = 1{,}255')}. Vì hỏi <strong>ít nhất</strong> nên làm tròn LÊN thành <strong>2 hộp sơn</strong>.`
+        ]
+      },
+      {
+        tag: 'Câu 6 / 6 • Cần gạt nước ô tô (Đề số 5)',
+        prompt: 'Cần gạt nước dài R = 45 cm quét góc 110°, phần sát trục dài r = 10 cm không có lưỡi cao su. Tính diện tích thực tế phần kính được lau sạch (π ≈ 3,14, làm tròn hàng phần mười).',
+        opts: ['1942{,}9\\text{ cm}^2', '1846{,}9\\text{ cm}^2', '1847{,}0\\text{ cm}^2', '1750{,}8\\text{ cm}^2'],
+        ans: 1,
+        draw: svg => {
+          svg.innerHTML = `<rect width="520" height="340" fill="#fbfdff" />
+            <path d="${sectorPath(260, 275, 205, 110)}" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5" />
+            <path d="${sectorPath(260, 275, 56, 110)}" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+            <text x="260" y="178" text-anchor="middle" font-size="18" font-weight="900" fill="#dc2626">110°</text>
+            <text x="415" y="220" font-size="16" font-weight="900" fill="#0369a1">R = 45 cm</text>
+            <text x="115" y="255" font-size="16" font-weight="900" fill="#dc2626">r = 10 cm</text>`;
+        },
+        sol: () => [
+          `Áp dụng hiệu hai hình quạt đồng tâm: ${renderMath('S = \\dfrac{\\pi(R^2 - r^2)n}{360}')}.`,
+          `Thay số: ${renderMath('S \\approx \\dfrac{3{,}14 \\cdot (45^2 - 10^2) \\cdot 110}{360} \\approx 1846{,}9\\text{ cm}^2')}.`
+        ]
+      }
+    ];
+
+    let curQ = 0, selQOpt = null;
+    const qStatus = {};
+
+    function renderQPills() {
+      const w = document.getElementById('qPills');
+      let okCnt = 0; w.innerHTML = '';
+      PRACTICE_QS.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'q-pill';
+        if (i === curQ) b.classList.add('active');
+        if (qStatus[i] === 'ok') { b.classList.add('correct'); okCnt++; }
+        else if (qStatus[i] === 'err') b.classList.add('wrong');
+        b.textContent = i + 1;
+        b.onclick = () => { SoundFX.click(); curQ = i; renderPracticeQ(); };
+        w.appendChild(b);
+      });
+      document.getElementById('practiceCorrect').textContent = okCnt;
+    }
+
+    function renderPracticeQ() {
+      const q = PRACTICE_QS[curQ];
+      selQOpt = qStatus[curQ] === 'ok' ? q.ans : null;
+      renderQPills();
+      q.draw(document.getElementById('svgPractice'));
+      document.getElementById('qTag').textContent = q.tag;
+      document.getElementById('qPrompt').textContent = q.prompt;
+
+      const letters = ['A.', 'B.', 'C.', 'D.'];
+      const wrap = document.getElementById('qOptions');
+      wrap.innerHTML = q.opts.map((o, idx) =>
+        `<button class="mcq-opt ${selQOpt === idx ? 'selected' : ''}" data-i="${idx}"><span>${letters[idx]}</span><span>${renderMath(o)}</span></button>`
+      ).join('');
+      wrap.querySelectorAll('.mcq-opt').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          selQOpt = Number(btn.dataset.i);
+          wrap.querySelectorAll('.mcq-opt').forEach(x => x.classList.toggle('selected', x === btn));
+        };
+      });
+
+      document.getElementById('qFeedback').className = 'feedback-box';
+      const sol = document.getElementById('qSolution');
+      sol.className = 'solution-box';
+      sol.innerHTML = '<h4>Lời giải chi tiết:</h4>' + q.sol().map(l => `<div class="sol-line">${l}</div>`).join('');
+      document.getElementById('btnPrevQ').disabled = curQ === 0;
+      document.getElementById('btnNextQ').disabled = curQ === PRACTICE_QS.length - 1;
+    }
+
+    document.getElementById('btnCheckQ').addEventListener('click', () => {
+      const q = PRACTICE_QS[curQ], fb = document.getElementById('qFeedback');
+      if (selQOpt === null) {
+        SoundFX.err(); fb.className = 'feedback-box show err';
+        fb.textContent = '⚠️ Bạn hãy chọn một phương án A, B, C hoặc D trước nhé!';
+        return;
+      }
+      if (selQOpt === q.ans) {
+        qStatus[curQ] = 'ok'; SoundFX.ok();
+        fb.className = 'feedback-box show ok';
+        fb.innerHTML = `🎉 Chính xác! Đáp án đúng là ${renderMath(q.opts[q.ans])}.`;
+      } else {
+        qStatus[curQ] = 'err'; SoundFX.err();
+        fb.className = 'feedback-box show err';
+        fb.textContent = '❌ Chưa chính xác! Hãy kiểm tra lại công thức hoặc quy tắc làm tròn nhé.';
+      }
+      renderQPills();
+    });
+    document.getElementById('btnToggleSol').addEventListener('click', () => {
+      SoundFX.click(); document.getElementById('qSolution').classList.toggle('show');
+    });
+    document.getElementById('btnPrevQ').addEventListener('click', () => { if (curQ > 0) { SoundFX.click(); curQ--; renderPracticeQ(); } });
+    document.getElementById('btnNextQ').addEventListener('click', () => { if (curQ < PRACTICE_QS.length - 1) { SoundFX.click(); curQ++; renderPracticeQ(); } });
+
+    /* ==========================================================================
+       8. HOẠT ĐỘNG 4: VÒNG 1 (8 CÂU PHẢN XẠ) & VÒNG 2 (ĐỀ MẪU CÂU 5 - ĐỀ 7)
+       ========================================================================== */
+    const GAME_QS = [
+      { q: 'Công thức tính diện tích hình quạt tròn bán kính R, góc ở tâm n° là:', opts: ['\\dfrac{\\pi R n}{180}', '\\dfrac{\\pi R^2 n}{360}', '\\pi R^2 n', '\\dfrac{\\pi R^2 n}{180}'], ans: 1, exp: 'Diện tích hình quạt tròn là S_q = (πR²n)/360.' },
+      { q: 'Công thức tính diện tích hình vành khuyên giới hạn bởi hai đường tròn (O; R) và (O; r) là:', opts: ['\\pi(R - r)^2', '\\pi(R^2 + r^2)', '\\pi(R^2 - r^2)', '2\\pi(R - r)'], ans: 2, exp: 'Diện tích hình vành khuyên là S_vk = π(R² − r²).' },
+      { q: 'Bồn hoa hình tròn có bán kính r = 5 m, lối đi quanh bồn hoa rộng 2 m. Bán kính ngoài R là:', opts: ['3\\text{ m}', '7\\text{ m}', '9\\text{ m}', '10\\text{ m}'], ans: 1, exp: 'Bán kính ngoài R = r + d = 5 + 2 = 7 m.' },
+      { q: 'Miệng giếng hình tròn có ĐƯỜNG KÍNH 2,4 m. Bán kính trong r của miệng giếng là:', opts: ['2{,}4\\text{ m}', '4{,}8\\text{ m}', '1{,}2\\text{ m}', '0{,}6\\text{ m}'], ans: 2, exp: 'Bán kính bằng một nửa đường kính: r = 2,4 : 2 = 1,2 m.' },
+      { q: 'Tính ra cần 3,15 hộp sơn để sơn kín thành giếng. Hỏi phải mua ÍT NHẤT bao nhiêu hộp sơn?', opts: ['3\\text{ hộp}', '4\\text{ hộp}', '3{,}2\\text{ hộp}', '5\\text{ hộp}'], ans: 1, exp: 'Bài toán "mua ít nhất" luôn làm tròn LÊN: 3,15 ⇒ 4 hộp.' },
+      { q: 'Khán đài tính ra sức chứa 512,8 người. Hỏi khán đài chứa được TỐI ĐA bao nhiêu khán giả?', opts: ['512\\text{ người}', '513\\text{ người}', '510\\text{ người}', '515\\text{ người}'], ans: 0, exp: 'Bài toán "chứa tối đa" luôn làm tròn XUỐNG: 512,8 ⇒ 512 người.' },
+      { q: 'Hình quạt tròn có góc ở tâm 90° chiếm bao nhiêu phần diện tích hình tròn?', opts: ['\\dfrac{1}{2}', '\\dfrac{1}{3}', '\\dfrac{1}{4}', '\\dfrac{1}{6}'], ans: 2, exp: '90° / 360° = 1/4 diện tích hình tròn.' },
+      { q: 'Tính nhanh diện tích hình vành khuyên có R = 5 cm, r = 3 cm (lấy π ≈ 3,14):', opts: ['50{,}24\\text{ cm}^2', '12{,}56\\text{ cm}^2', '25{,}12\\text{ cm}^2', '78{,}5\\text{ cm}^2'], ans: 0, exp: 'S = 3,14 · (5² − 3²) = 3,14 · 16 = 50,24 cm².' }
+    ];
+
+    let gIdx = 0, gScore = 0, gStreak = 0, gOk = 0, gTime = 15, gDone = false, gTimerId = null;
+
+    function updateGHUD() {
+      document.getElementById('gProgress').textContent = `${Math.min(gIdx + 1, GAME_QS.length)} / ${GAME_QS.length}`;
+      document.getElementById('gScore').textContent = gScore;
+      document.getElementById('gStreak').textContent = gStreak;
+      document.getElementById('gTimer').textContent = `${gTime}s`;
+      document.getElementById('gBar').style.width = `${((gIdx + (gDone ? 1 : 0)) / GAME_QS.length) * 100}%`;
+    }
+
+    function startGame() {
+      SoundFX.step();
+      gIdx = 0; gScore = 0; gStreak = 0; gOk = 0;
+      document.getElementById('gStartView').style.display = 'none';
+      document.getElementById('gEndView').style.display = 'none';
+      document.getElementById('gPlayView').style.display = 'block';
+      loadGCard();
+    }
+
+    function loadGCard() {
+      if (gTimerId) clearInterval(gTimerId);
+      gDone = false; gTime = 15; updateGHUD();
+      const item = GAME_QS[gIdx], letters = ['A.', 'B.', 'C.', 'D.'];
+      document.getElementById('gQText').textContent = item.q;
+      document.getElementById('gOpts').innerHTML = item.opts.map((o, i) =>
+        `<button class="mcq-opt" onclick="ansGame(${i}, this)"><span>${letters[i]}</span><span>${renderMath(o)}</span></button>`
+      ).join('');
+      document.getElementById('gExplain').className = 'feedback-box';
+      document.getElementById('btnGameNext').style.display = 'none';
+
+      gTimerId = setInterval(() => {
+        gTime--;
+        document.getElementById('gTimer').textContent = `${gTime}s`;
+        if (gTime > 0 && gTime <= 3) SoundFX.tick();
+        if (gTime <= 0) { clearInterval(gTimerId); gTimerId = null; ansGame(-1, null); }
+      }, 1000);
+    }
+
+    function ansGame(choice, btn) {
+      if (gDone) return;
+      gDone = true;
+      if (gTimerId) { clearInterval(gTimerId); gTimerId = null; }
+      const item = GAME_QS[gIdx];
+      document.querySelectorAll('#gOpts .mcq-opt').forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('opt-ok');
+      });
+      const exp = document.getElementById('gExplain');
+      if (choice === -1) {
+        gStreak = 0; SoundFX.err();
+        exp.className = 'feedback-box show err'; exp.textContent = `⏱ Hết giờ! ${item.exp}`;
+      } else if (choice === item.ans) {
+        gStreak++; gOk++;
+        const pts = 10 + (gStreak >= 3 ? 5 : 0);
+        gScore += pts; SoundFX.ok();
+        exp.className = 'feedback-box show ok'; exp.textContent = `✅ Chính xác (+${pts} điểm)! ${item.exp}`;
+      } else {
+        gStreak = 0; if (btn) btn.classList.add('opt-err'); SoundFX.err();
+        exp.className = 'feedback-box show err'; exp.textContent = `❌ Chưa đúng! ${item.exp}`;
+      }
+      updateGHUD();
+      const nb = document.getElementById('btnGameNext');
+      nb.textContent = gIdx === GAME_QS.length - 1 ? '🏁 Xem huy hiệu' : 'Câu tiếp theo →';
+      nb.style.display = 'inline-flex';
+    }
+
+    document.getElementById('btnStartGame').addEventListener('click', startGame);
+    document.getElementById('btnRestartGame').addEventListener('click', startGame);
+    document.getElementById('btnGameNext').addEventListener('click', () => {
+      SoundFX.click();
+      if (gIdx < GAME_QS.length - 1) { gIdx++; loadGCard(); }
+      else {
+        document.getElementById('gPlayView').style.display = 'none';
+        document.getElementById('gEndView').style.display = 'block';
+        SoundFX.win();
+        document.getElementById('gBadgeIcon').textContent = gOk >= 7 ? '🏆' : (gOk >= 5 ? '🥇' : '🥈');
+        document.getElementById('gBadgeTitle').textContent = gOk >= 7 ? 'Huy hiệu: Kỹ sư Thực tế Xuất sắc!' : (gOk >= 5 ? 'Huy hiệu: Kỹ sư Tài ba!' : 'Huy hiệu: Kỹ sư Tập sự!');
+        document.getElementById('gSummary').innerHTML = `Bạn trả lời đúng <strong>${gOk} / ${GAME_QS.length}</strong> câu và đạt <strong>${gScore} điểm</strong>!`;
+      }
+    });
+
+    // Vòng 2: Đề mẫu Câu 5 (Đề số 7: R = 6 m, n = 150° => a) 47,1 m²; b) 189 bụi)
+    function drawExam7SVG() {
+      document.getElementById('svgExam7').innerHTML = `
+        <rect width="520" height="340" fill="#fbfdff" />
+        <path d="${sectorPath(260, 275, 200, 150)}" fill="#dcfce7" stroke="#15803d" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="${arcOnlyPath(260, 275, 58, 150)}" fill="none" stroke="#dc2626" stroke-width="3" />
+        <circle cx="260" cy="275" r="5" fill="#0f172a" />
+        <text x="260" y="302" text-anchor="middle" font-size="18" font-weight="900">O</text>
+        <text x="260" y="205" text-anchor="middle" font-size="19" font-weight="900" fill="#dc2626">150°</text>
+        <text x="415" y="245" font-size="18" font-weight="900" fill="#15803d">R = 6 m</text>
+        <text x="260" y="128" text-anchor="middle" font-size="17" font-weight="900" fill="#166534">🌹 Bồn hoa hồng công viên</text>
+      `;
+    }
+
+    document.getElementById('btnSubmitExam7').addEventListener('click', () => {
+      const rawA = document.getElementById('ex7A').value.trim().replace(',', '.');
+      const rawB = document.getElementById('ex7B').value.trim();
+      const res = document.getElementById('exam7Result');
+      if (rawA === '' || rawB === '') {
+        SoundFX.err(); res.className = 'feedback-box show err';
+        res.textContent = '⚠️ Hãy nhập đầy đủ cả hai đáp án câu a và câu b trước khi nộp bài nhé!';
+        return;
+      }
+      const okA = Math.abs(Number(rawA) - 47.1) < 0.05;
+      const okB = Number(rawB) === 189;
+      const pts = (okA ? 0.5 : 0) + (okB ? 0.5 : 0);
+
+      if (pts === 1.0) {
+        SoundFX.win(); res.className = 'feedback-box show ok';
+        res.innerHTML = '🏆 TUYỆT ĐỐI <strong>1,0 / 1,0 điểm</strong>! Bạn đã chinh phục trọn vẹn Câu 5 đề thi HK1!';
+      } else {
+        SoundFX.step(); res.className = 'feedback-box show err';
+        res.innerHTML = `📊 Điểm của bạn: <strong>${pts.toFixed(1).replace('.', ',')} / 1,0 điểm</strong> (${okA ? 'Câu a: Đúng' : 'Câu a: Chưa đúng'}; ${okB ? 'Câu b: Đúng' : 'Câu b: Chưa đúng'}).`;
+      }
+
+      const sol = document.getElementById('exam7Sol');
+      sol.innerHTML = `
+        <h4>📖 Lời giải chuẩn Đề số 7 — Câu 5 (1,0 điểm):</h4>
+        <div class="sol-line">a) Diện tích bồn hoa là: ${renderMath('S = \\dfrac{\\pi R^2 n}{360} \\approx \\dfrac{3{,}14 \\cdot 6^2 \\cdot 150}{360} = 47{,}1\\text{ m}^2')}.</div>
+        <div class="sol-line">b) Số bụi hoa hồng cần trồng: ${renderMath('47{,}1 \\cdot 4 = 188{,}4')}. Vì cần mua <strong>ít nhất</strong> để trồng kín nên làm tròn lên thành <strong>189 bụi hoa hồng</strong>.</div>
+      `;
+      sol.classList.add('show');
+    });
+
+    document.getElementById('btnResetExam7').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('ex7A').value = '';
+      document.getElementById('ex7B').value = '';
+      document.getElementById('exam7Result').className = 'feedback-box';
+      document.getElementById('exam7Sol').className = 'solution-box';
+    });
+
+    /* ==========================================================================
+       KHỞI TẠO TOÀN BỘ BÀI GIẢNG KHI TẢI TRANG
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllStaticMath();
+      renderLabSector();
+      renderLabAnnulus();
+      drawStaticExamplesSVG();
+      setupStepper('f1s', 3, 'btnF1Next', 'btnF1Reset');
+      setupStepper('f2s', 3, 'btnF2Next', 'btnF2Reset');
+      setupStepper('f3s', 2, 'btnF3Next', 'btnF3Reset');
+      renderPracticeQ();
+      drawExam7SVG();
+    });
+  </script>
+</body>
+</html>

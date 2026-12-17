@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập HK1 Toán 9 – Câu 6: 4 Điểm Thuộc Đường Tròn &amp; Hệ Thức Đồng Dạng</title>
+  <!-- KaTeX chuẩn LaTeX (có lớp dự phòng Unicode/HTML sạch đẹp khi mở ngoại tuyến) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    /* ==========================================================================
+       1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (TỐI ƯU MÀN HÌNH 16:9)
+       ========================================================================== */
+    :root {
+      --bg1: #eef5ff;
+      --bg2: #e2edff;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #d5e2f4;
+      --text: #0f172a;
+      --muted: #475569;
+
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --green: #059669;
+      --green-bg: #d1fae5;
+
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+
+      --rad-lg: 18px;
+      --rad-md: 12px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .katex { font-size: 1.1em; }
+
+    /* ==========================================================================
+       2. THANH TIÊU ĐỀ GỌN TRÊN CÙNG
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; font-size: 19px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-text span {
+      display: block; font-size: 0.74rem; font-weight: 800;
+      color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .brand-text h1 { font-size: 1.02rem; font-weight: 900; line-height: 1.2; }
+
+    .exam-selector { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .exam-btn {
+      border: 2px solid var(--border); background: var(--soft); color: var(--muted);
+      font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      padding: 7px 13px; border-radius: 11px; cursor: pointer;
+      transition: all 0.18s;
+    }
+    .exam-btn:hover { background: var(--primary-light); color: var(--primary-dark); border-color: #93c5fd; }
+    .exam-btn.active {
+      background: var(--primary); border-color: var(--primary-dark); color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .header-tools { display: flex; gap: 7px; }
+    .tool-btn {
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      padding: 7px 11px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.18s;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tool-btn.muted { background: var(--err-bg); border-color: #fca5a5; color: var(--err); }
+
+    /* ==========================================================================
+       3. BỐ CỤC CHIA 2 CỘT (TRÁI 44% – PHẢI 56%)
+       ========================================================================== */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 18px 20px;
+      display: grid;
+      grid-template-columns: 44fr 56fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--rad-lg);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    /* ===== CỘT TRÁI: ĐỀ BÀI & 3 TAB ===== */
+    .left-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .problem-card {
+      background: linear-gradient(135deg, #ffffff, #f0f7ff);
+      border: 2px solid #93c5fd;
+      border-left: 6px solid var(--primary);
+    }
+    .problem-badge {
+      display: inline-block; background: var(--primary); color: #fff;
+      font-size: 0.78rem; font-weight: 800; padding: 3px 10px;
+      border-radius: 999px; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .problem-stem { font-size: 1.04rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .problem-part {
+      font-size: 1rem; font-weight: 600; padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.85); border-radius: 10px;
+      border: 1px solid #dbeafe; margin-top: 6px;
+    }
+    .problem-part strong { color: var(--primary-dark); }
+
+    /* 3 Tab cột trái */
+    .left-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--soft); padding: 5px; border-radius: 13px;
+      border: 1.5px solid var(--border); margin-bottom: 14px;
+    }
+    .left-tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      padding: 9px 6px; border-radius: 9px; cursor: pointer; transition: all 0.18s;
+    }
+    .left-tab-btn:hover { color: var(--primary-dark); }
+    .left-tab-btn.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Tab 1: Sơ đồ tư duy */
+    .mind-box {
+      border-radius: var(--rad-md); padding: 12px 14px; margin-bottom: 12px;
+      border: 2px solid var(--border); background: var(--soft);
+    }
+    .mind-box.part-a { border-color: #fdba74; background: #fff7ed; }
+    .mind-box.part-b { border-color: #c4b5fd; background: #f5f3ff; }
+    .mind-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .mind-title { font-size: 0.96rem; font-weight: 900; }
+    .part-a .mind-title { color: #9a3412; }
+    .part-b .mind-title { color: #5b21b6; }
+
+    .hl-btn {
+      border: none; border-radius: 9px; padding: 6px 11px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 800;
+      cursor: pointer; transition: all 0.18s; color: #fff;
+    }
+    .hl-btn.btn-a { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    .hl-btn.btn-b { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .hl-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .flow-chain {
+      display: flex; flex-direction: column; gap: 6px; font-size: 0.94rem; font-weight: 600;
+    }
+    .flow-node {
+      background: #fff; border: 1.5px solid rgba(15, 23, 42, 0.1);
+      border-radius: 9px; padding: 7px 11px;
+    }
+
+    /* Tab 2: Trắc nghiệm chốt nhanh */
+    .quiz-block {
+      background: var(--soft); border: 2px solid var(--border);
+      border-radius: var(--rad-md); padding: 12px 14px; margin-bottom: 12px;
+    }
+    .quiz-q { font-size: 0.96rem; font-weight: 800; margin-bottom: 9px; color: var(--text); }
+    .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .quiz-opt {
+      border: 2px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 9px 10px; font-family: inherit; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; text-align: left; color: var(--text); transition: all 0.16s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .quiz-opt.opt-ok { background: var(--ok-bg); border-color: var(--ok); color: #166534; }
+    .quiz-opt.opt-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+    .quiz-fb {
+      display: none; margin-top: 8px; padding: 8px 11px; border-radius: 9px;
+      font-size: 0.9rem; font-weight: 700;
+    }
+    .quiz-fb.show { display: block; animation: fadeIn 0.18s ease; }
+    .quiz-fb.ok { background: var(--ok-bg); color: #166534; }
+    .quiz-fb.err { background: var(--err-bg); color: #991b1b; }
+
+    /* Tab 3: Lời giải tự luận */
+    .sol-section {
+      background: var(--soft); border: 1.5px solid var(--border);
+      border-radius: var(--rad-md); padding: 12px 14px; margin-bottom: 10px;
+    }
+    .sol-section h4 { font-size: 0.96rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; }
+    .sol-line { font-size: 0.95rem; font-weight: 500; padding: 3px 0; }
+
+    /* ==========================================================================
+       4. CỘT PHẢI: BẢNG VẼ HÌNH HỌC TƯƠNG TÁC
+       ========================================================================== */
+    .board-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .draw-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      background: var(--soft); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 8px 10px;
+    }
+    .tool-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .t-btn {
+      border: 2px solid var(--border); background: #fff; color: var(--text);
+      font-family: inherit; font-size: 0.84rem; font-weight: 800;
+      padding: 6px 10px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
+    }
+    .t-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .t-btn.active { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+    .t-btn.danger:hover { border-color: var(--err); color: var(--err); background: var(--err-bg); }
+
+    .label-select {
+      border: 2px solid var(--border); background: #fff; color: var(--text);
+      font-family: inherit; font-size: 0.84rem; font-weight: 800;
+      padding: 5px 7px; border-radius: 9px; outline: none; cursor: pointer;
+    }
+
+    .color-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid transparent;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .color-dot:hover { transform: scale(1.12); }
+    .color-dot.active { border-color: #facc15; box-shadow: 0 0 0 2px #0f172a; transform: scale(1.1); }
+
+    /* Khung vẽ SVG tương tác */
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 600 / 440;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .board-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #refSvgLayer { pointer-events: none; transition: opacity 0.25s ease; }
+    #drawSvgLayer { z-index: 5; }
+
+    .board-status {
+      position: absolute;
+      top: 8px; left: 10px; z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800; color: var(--primary-dark);
+      pointer-events: none;
+    }
+
+    /* Thanh chế độ hình mẫu chuẩn phía dưới bảng vẽ */
+    .template-bar {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 13px;
+      padding: 9px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .template-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .mode-btn {
+      border: 2px solid var(--border); background: #fff; color: var(--muted);
+      font-family: inherit; font-size: 0.84rem; font-weight: 800;
+      padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all 0.16s;
+    }
+    .mode-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .mode-btn.active { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+
+    .template-toggles {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .toggle-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #fff; border: 2px solid var(--border);
+      padding: 6px 12px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+      transition: all 0.16s; flex: 1; justify-content: center;
+    }
+    .toggle-chip.on-a { background: var(--orange-bg); border-color: var(--orange); color: #9a3412; }
+    .toggle-chip.on-b { background: var(--purple-bg); border-color: var(--purple); color: #5b21b6; }
+
+    /* ==========================================================================
+       5. RESPONSIVE CHO TABLET & MÀN HÌNH NHỎ
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .workspace { padding: 10px; }
+      .quiz-opts, .template-modes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== THANH TIÊU ĐỀ GỌN TRÊN CÙNG ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">◯</div>
+        <div class="brand-text">
+          <span>Ôn tập Học kì I • Toán 9 • Hình học</span>
+          <h1>Câu 6: 4 Điểm Thuộc Đường Tròn &amp; Hệ Thức Đồng Dạng</h1>
+        </div>
+      </div>
+
+      <div class="exam-selector" id="examSelector">
+        <button class="exam-btn active" data-ex="0">Đề 1: 2 Đường cao (AEHD)</button>
+        <button class="exam-btn" data-ex="1">Đề 2: 2 Tiếp tuyến (ABOC)</button>
+        <button class="exam-btn" data-ex="2">Đề 3: Chân đường cao (BCMN)</button>
+        <button class="exam-btn" data-ex="3">Đề 4: Tiếp tuyến &amp; Cát tuyến</button>
+      </div>
+
+      <div class="header-tools">
+        <button id="btnSound" class="tool-btn"><span id="soundIcon">🔊</span> <span id="soundLabel">Âm thanh</span></button>
+        <button id="btnFullscreen" class="tool-btn">⛶ Trình chiếu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== KHÔNG GIAN LÀM VIỆC 2 CỘT (TRÁI 44% – PHẢI 56%) ===== -->
+  <main class="workspace">
+
+    <!-- CỘT TRÁI: ĐỀ BÀI & 3 TAB TƯƠNG TÁC CHỨNG MINH -->
+    <section class="left-col">
+      <!-- Hộp Đề bài nổi bật -->
+      <div class="card problem-card">
+        <span class="problem-badge" id="probBadge">Đề 1 • Tam giác – 2 đường cao</span>
+        <div class="problem-stem" id="probStem"></div>
+        <div class="problem-part" id="probPartA"></div>
+        <div class="problem-part" id="probPartB"></div>
+      </div>
+
+      <!-- Khung 3 Tab chứng minh -->
+      <div class="card">
+        <div class="left-tabs">
+          <button class="left-tab-btn active" data-ltab="tabMind">🧠 Sơ đồ tư duy</button>
+          <button class="left-tab-btn" data-ltab="tabQuiz">⚡ Chốt nhanh (2 câu)</button>
+          <button class="left-tab-btn" data-ltab="tabSol">📖 Lời giải chuẩn</button>
+        </div>
+
+        <!-- Tab 1: Gợi ý sơ đồ tư duy -->
+        <div id="tabMind" class="tab-pane active">
+          <div class="mind-box part-a">
+            <div class="mind-head">
+              <span class="mind-title">🟠 Sơ đồ Ý a: Chứng minh 4 điểm thuộc đường tròn</span>
+              <button class="hl-btn btn-a" onclick="highlightFromLeft('a')">✨ Tô sáng ý a trên hình mẫu</button>
+            </div>
+            <div class="flow-chain" id="mindFlowA"></div>
+          </div>
+
+          <div class="mind-box part-b" style="margin-bottom: 0;">
+            <div class="mind-head">
+              <span class="mind-title">🟣 Sơ đồ Ý b: Phân tích đi lên chứng minh hệ thức</span>
+              <button class="hl-btn btn-b" onclick="highlightFromLeft('b')">✨ Tô sáng ý b trên hình mẫu</button>
+            </div>
+            <div class="flow-chain" id="mindFlowB"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Trắc nghiệm chốt nhanh -->
+        <div id="tabQuiz" class="tab-pane">
+          <div id="quizContainer"></div>
+        </div>
+
+        <!-- Tab 3: Lời giải tự luận chuẩn -->
+        <div id="tabSol" class="tab-pane">
+          <div class="sol-section">
+            <h4>a) Chứng minh 4 điểm cùng thuộc một đường tròn:</h4>
+            <div id="solContentA"></div>
+          </div>
+          <div class="sol-section" style="margin-bottom: 0;">
+            <h4>b) Chứng minh hệ thức tam giác đồng dạng:</h4>
+            <div id="solContentB"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: BẢNG VẼ HÌNH HỌC TƯƠNG TÁC CHO HỌC SINH TỰ VẼ -->
+    <section class="card board-card">
+      <!-- Thanh công cụ vẽ trực quan -->
+      <div class="draw-toolbar">
+        <div class="tool-group">
+          <button class="t-btn active" data-tool="point" title="Chấm điểm & gắn nhãn">● Điểm</button>
+          <select id="pointLabelSelect" class="label-select" title="Chọn tên điểm">
+            <option value="AUTO">Nhãn: Tự động</option>
+            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+            <option value="D">D</option><option value="E">E</option><option value="H">H</option>
+            <option value="I">I</option><option value="M">M</option><option value="N">N</option>
+            <option value="O">O</option>
+          </select>
+          <button class="t-btn" data-tool="segment" title="Kéo nối đoạn thẳng (tự bắt dính điểm)">╱ Đoạn</button>
+          <button class="t-btn" data-tool="circle" title="Kéo từ tâm ra để vẽ đường tròn">◯ Tròn</button>
+          <button class="t-btn" data-tool="rightangle" title="Đặt ký hiệu góc vuông (chạm lại để xoay 90°)">∟ Vuông</button>
+          <button class="t-btn" data-tool="freehand" title="Bút vẽ tự do">✎ Bút</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="t-btn active" id="btnSolidLine" title="Nét liền">― Liền</button>
+          <button class="t-btn" id="btnDashLine" title="Nét đứt">┈ Đứt</button>
+          <button class="color-dot active" data-col="#0f172a" style="background:#0f172a;" title="Màu đen"></button>
+          <button class="color-dot" data-col="#2563eb" style="background:#2563eb;" title="Xanh dương"></button>
+          <button class="color-dot" data-col="#dc2626" style="background:#dc2626;" title="Màu đỏ"></button>
+          <button class="color-dot" data-col="#059669" style="background:#059669;" title="Xanh lá"></button>
+        </div>
+
+        <div class="tool-group">
+          <button class="t-btn" id="btnUndo" title="Hoàn tác nét vừa vẽ">↩ Hoàn tác</button>
+          <button class="t-btn danger" id="btnClear" title="Xóa toàn bộ bảng vẽ">🗑 Xóa hết</button>
+          <button class="t-btn active" id="btnGrid" title="Bật/Tắt lưới ô ly">▦ Lưới</button>
+        </div>
+      </div>
+
+      <!-- Sân khấu bảng vẽ 3 lớp (Lưới + Hình mẫu SVG + Lớp vẽ tương tác) -->
+      <div class="board-stage" id="boardStage">
+        <div class="board-status" id="boardStatus">Công cụ: Chấm điểm (Chạm vào bảng để vẽ)</div>
+
+        <!-- Lớp 1: Lưới ô ly -->
+        <svg id="gridSvgLayer" class="board-layer" viewBox="0 0 600 440">
+          <defs>
+            <pattern id="gridPat" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e2e8f0" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="600" height="440" fill="url(#gridPat)" />
+        </svg>
+
+        <!-- Lớp 2: Hình mẫu chuẩn SVG (0% / 30% / 100%) -->
+        <svg id="refSvgLayer" class="board-layer" viewBox="0 0 600 440" style="opacity: 0;"></svg>
+
+        <!-- Lớp 3: Lớp vẽ tương tác của học sinh -->
+        <svg id="drawSvgLayer" class="board-layer" viewBox="0 0 600 440">
+          <g id="userItemsGroup"></g>
+          <g id="previewGroup"></g>
+          <!-- Vòng tròn xanh báo hiệu bắt dính (Snap 16px) -->
+          <circle id="snapRing" cx="-50" cy="-50" r="11" fill="rgba(22, 163, 74, 0.22)" stroke="#16a34a" stroke-width="2.5" style="display:none;pointer-events:none;" />
+        </svg>
+      </div>
+
+      <!-- Thanh chế độ hình mẫu chuẩn phía dưới -->
+      <div class="template-bar">
+        <div class="template-modes">
+          <button class="mode-btn active" data-mode="0">🙈 Ẩn hình mẫu (Tự vẽ 100%)</button>
+          <button class="mode-btn" data-mode="0.3">👻 Mờ để đồ theo (30%)</button>
+          <button class="mode-btn" data-mode="1">✅ Hiện hình mẫu chuẩn (100%)</button>
+        </div>
+
+        <div class="template-toggles">
+          <button class="toggle-chip" id="toggleCircleA">
+            <span id="icoCircleA">☐</span> Hiện đường tròn 4 điểm (ý a)
+          </button>
+          <button class="toggle-chip" id="toggleTriB">
+            <span id="icoTriB">☐</span> Tô màu 2 tam giác đồng dạng (ý b)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. HIỂN THỊ CÔNG THỨC CHUẨN LATEX 2 LỚP (KATEX + FALLBACK UNICODE/HTML)
+       ========================================================================== */
+    function fallbackTexToHTML(text) {
+      return text.replace(/\$([^$]+)\$/g, (_, expr) => {
+        let s = expr.trim();
+        s = s.replace(/\\dfrac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
+        s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
+        s = s.replace(/\\widehat\{([^}]+)\}/g, '∠$1');
+        s = s.replace(/\\Delta/g, 'Δ');
+        s = s.replace(/\\perp/g, '⊥');
+        s = s.replace(/\\backsim/g, '∽');
+        s = s.replace(/\\Rightarrow/g, '⇒');
+        s = s.replace(/\\cdot/g, '·');
+        s = s.replace(/\^\\circ/g, '°');
+        s = s.replace(/\^2/g, '²');
+        s = s.replace(/\\;/g, ' ');
+        return `<span style="font-family:Cambria Math,Georgia,serif;font-weight:700;">${s}</span>`;
+      });
+    }
+
+    function renderMathIn(el) {
+      if (typeof window.renderMathInElement === 'function') {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+          return;
+        } catch (_) {}
+      }
+      el.innerHTML = fallbackTexToHTML(el.innerHTML);
+    }
+
+    /* ==========================================================================
+       2. ÂM THANH PHẢN HỒI WEB AUDIO API (100% OFFLINE)
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null, enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(f, dur, type = 'sine', vol = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + dur + 0.02);
+        } catch (_) {}
+      },
+      click() { this.tone(560, 0.055, 'triangle', 0.08); },
+      snap()  { this.tone(760, 0.05, 'sine', 0.07); },
+      ok()    { this.tone(523, 0.1, 'sine', 0.13, 0); this.tone(659, 0.1, 'sine', 0.13, 0.08); this.tone(784, 0.18, 'sine', 0.14, 0.15); },
+      err()   { this.tone(240, 0.12, 'sawtooth', 0.09, 0); this.tone(185, 0.16, 'sawtooth', 0.09, 0.1); }
+    };
+
+    const btnSound = document.getElementById('btnSound');
+    btnSound.addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('soundIcon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = SoundFX.enabled ? 'Âm thanh' : 'Đã tắt';
+      btnSound.classList.toggle('muted', !SoundFX.enabled);
+      if (SoundFX.enabled) SoundFX.click();
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      SoundFX.click();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    /* ==========================================================================
+       3. DỮ LIỆU 4 ĐỀ MẪU CHUẨN XÁC TOÁN HỌC (MỖI ĐỀ 2 Ý a, b)
+       ========================================================================== */
+    const EXAMS = [
+      {
+        badge: 'Đề 1 • Tam giác – 2 đường cao (Đề số 1)',
+        stem: 'Cho tam giác nhọn $ABC$ ($AB < AC$) có hai đường cao $BD$ và $CE$ cắt nhau tại $H$.',
+        partA: '<strong>a)</strong> Chứng minh bốn điểm $A, E, H, D$ cùng thuộc một đường tròn. Xác định tâm $I$ của đường tròn đó.',
+        partB: '<strong>b)</strong> Chứng minh $\\Delta ABD \\backsim \\Delta ACE$, từ đó suy ra $AD \\cdot AC = AE \\cdot AB$.',
+        mindA: [
+          '1. Tìm hai tam giác vuông có chung cạnh huyền: $\\Delta AEH$ vuông tại $E$ và $\\Delta ADH$ vuông tại $D$ (chung cạnh huyền $AH$).',
+          '2. Gọi $I$ là trung điểm của cạnh huyền $AH$.',
+          '3. Áp dụng tính chất đường trung tuyến ứng với cạnh huyền: $IE = ID = IA = IH = \\dfrac{AH}{2}$.',
+          '4. Kết luận: $A, E, H, D$ cùng thuộc đường tròn tâm $I$, đường kính $AH$.'
+        ],
+        mindB: [
+          'Mục tiêu: $AD \\cdot AC = AE \\cdot AB$',
+          '⬆ Đưa về tỉ số: $\\dfrac{AD}{AE} = \\dfrac{AB}{AC}$',
+          '⬆ Cần chứng minh: $\\Delta ABD \\backsim \\Delta ACE$ (g.g)',
+          '⬆ Đủ 2 yếu tố: $\\widehat{ADB} = \\widehat{AEC} = 90^\\circ$ và $\\widehat{BAC}$ là góc chung.'
+        ],
+        quiz: [
+          {
+            q: 'Câu hỏi nhanh Ý a: Đường tròn đi qua bốn điểm $A, E, H, D$ có tâm và đường kính là:',
+            opts: ['Tâm $I$ (trung điểm $AH$), đường kính $AH$', 'Tâm $H$, đường kính $BC$', 'Tâm là trung điểm $BC$, đường kính $BC$', 'Tâm là trung điểm $DE$, đường kính $DE$'],
+            ans: 0,
+            exp: 'Vì $\\widehat{AEH} = \\widehat{ADH} = 90^\\circ$ nên hai tam giác vuông chung cạnh huyền $AH$.'
+          },
+          {
+            q: 'Câu hỏi nhanh Ý b: Từ $\\Delta ABD \\backsim \\Delta ACE$, tỉ số đồng dạng nào suy ra $AD \\cdot AC = AE \\cdot AB$?',
+            opts: ['$\\dfrac{AB}{AC} = \\dfrac{BD}{CE}$', '$\\dfrac{AD}{AE} = \\dfrac{AB}{AC}$', '$\\dfrac{AD}{AB} = \\dfrac{AE}{BD}$', '$\\dfrac{AB}{AE} = \\dfrac{AD}{AC}$'],
+            ans: 1,
+            exp: 'Nhân chéo $\\dfrac{AD}{AE} = \\dfrac{AB}{AC}$ ta thu được $AD \\cdot AC = AE \\cdot AB$.'
+          }
+        ],
+        solA: [
+          '• Vì $BD, CE$ là các đường cao của $\\Delta ABC$ nên $\\widehat{ADH} = 90^\\circ$ và $\\widehat{AEH} = 90^\\circ$.',
+          '• Gọi $I$ là trung điểm của đoạn thẳng $AH$.',
+          '• Xét $\\Delta AEH$ vuông tại $E$ có $EI$ là trung tuyến ứng với cạnh huyền $AH \\Rightarrow IE = IA = IH = \\dfrac{AH}{2}$.',
+          '• Xét $\\Delta ADH$ vuông tại $D$ có $DI$ là trung tuyến ứng với cạnh huyền $AH \\Rightarrow ID = IA = IH = \\dfrac{AH}{2}$.',
+          '• Suy ra $IA = IE = IH = ID$. Vậy 4 điểm $A, E, H, D$ cùng thuộc đường tròn tâm $I$ (trung điểm $AH$), đường kính $AH$.'
+        ],
+        solB: [
+          '• Xét $\\Delta ABD$ và $\\Delta ACE$ có: $\\widehat{ADB} = \\widehat{AEC} = 90^\\circ$ và $\\widehat{BAC}$ là góc chung.',
+          '• Suy ra $\\Delta ABD \\backsim \\Delta ACE$ (g.g).',
+          '• Do đó $\\dfrac{AB}{AC} = \\dfrac{AD}{AE} \\Rightarrow AD \\cdot AC = AE \\cdot AB$ (đpcm).'
+        ]
+      },
+      {
+        badge: 'Đề 2 • Đường tròn – 2 tiếp tuyến (Đề số 2)',
+        stem: 'Cho đường tròn $(O; R)$ và điểm $A$ nằm ngoài đường tròn. Từ $A$ kẻ hai tiếp tuyến $AB, AC$ đến $(O)$ ($B, C$ là các tiếp điểm). Gọi $H$ là giao điểm của $OA$ và $BC$.',
+        partA: '<strong>a)</strong> Chứng minh bốn điểm $A, B, O, C$ cùng thuộc một đường tròn.',
+        partB: '<strong>b)</strong> Chứng minh $OA \\perp BC$ tại $H$ và $AB^2 = AH \\cdot AO$.',
+        mindA: [
+          '1. Tính chất tiếp tuyến: $AB \\perp OB \\Rightarrow \\widehat{ABO} = 90^\\circ$; $AC \\perp OC \\Rightarrow \\widehat{ACO} = 90^\\circ$.',
+          '2. Hai tam giác vuông $\\Delta ABO$ và $\\Delta ACO$ có chung cạnh huyền $AO$.',
+          '3. Gọi $I$ là trung điểm của $AO \\Rightarrow IB = IC = IA = IO = \\dfrac{AO}{2}$.',
+          '4. Kết luận: 4 điểm $A, B, O, C$ cùng thuộc đường tròn tâm $I$, đường kính $AO$.'
+        ],
+        mindB: [
+          'Ý 1: $AB = AC$ (2 tiếp tuyến cắt nhau) và $OB = OC = R \\Rightarrow OA$ là trung trực của $BC \\Rightarrow OA \\perp BC$ tại $H$.',
+          'Mục tiêu ý 2: $AB^2 = AH \\cdot AO$',
+          '⬆ Đưa về tỉ số: $\\dfrac{AB}{AO} = \\dfrac{AH}{AB}$',
+          '⬆ Chứng minh $\\Delta AHB \\backsim \\Delta ABO$ (g.g): $\\widehat{AHB} = \\widehat{ABO} = 90^\\circ$ và $\\widehat{BAO}$ chung.'
+        ],
+        quiz: [
+          {
+            q: 'Câu hỏi nhanh Ý a: Đường tròn đi qua bốn điểm $A, B, O, C$ có đường kính là đoạn thẳng nào?',
+            opts: ['Đường kính $BC$', 'Đường kính $AO$', 'Đường kính $AB$', 'Đường kính $OB$'],
+            ans: 1,
+            exp: 'Vì $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$ nên $B, C$ cùng nhìn đoạn $AO$ dưới góc vuông.'
+          },
+          {
+            q: 'Câu hỏi nhanh Ý b: Cặp tam giác đồng dạng nào suy ra trực tiếp $AB^2 = AH \\cdot AO$?',
+            opts: ['$\\Delta AHB \\backsim \\Delta ABO$', '$\\Delta AHB \\backsim \\Delta AHC$', '$\\Delta ABO \\backsim \\Delta ACO$', '$\\Delta BHO \\backsim \\Delta ABO$'],
+            ans: 0,
+            exp: 'Từ $\\Delta AHB \\backsim \\Delta ABO$ (g.g) $\\Rightarrow \\dfrac{AH}{AB} = \\dfrac{AB}{AO} \\Rightarrow AB^2 = AH \\cdot AO$.'
+          }
+        ],
+        solA: [
+          '• Vì $AB, AC$ là hai tiếp tuyến của $(O)$ nên $OB \\perp AB$ và $OC \\perp AC \\Rightarrow \\widehat{ABO} = \\widehat{ACO} = 90^\\circ$.',
+          '• Gọi $I$ là trung điểm của $AO$. Trong hai tam giác vuông $\\Delta ABO$ và $\\Delta ACO$, các đường trung tuyến $IB, IC$ ứng với cạnh huyền $AO$ nên $IA = IB = IO = IC = \\dfrac{AO}{2}$.',
+          '• Vậy bốn điểm $A, B, O, C$ cùng thuộc đường tròn tâm $I$, đường kính $AO$.'
+        ],
+        solB: [
+          '• Ta có $AB = AC$ (tính chất 2 tiếp tuyến cắt nhau) và $OB = OC = R \\Rightarrow OA$ là đường trung trực của $BC \\Rightarrow OA \\perp BC$ tại $H$.',
+          '• Xét $\\Delta AHB$ và $\\Delta ABO$ có: $\\widehat{AHB} = \\widehat{ABO} = 90^\\circ$ và $\\widehat{BAO}$ chung.',
+          '• Suy ra $\\Delta AHB \\backsim \\Delta ABO$ (g.g) $\\Rightarrow \\dfrac{AH}{AB} = \\dfrac{AB}{AO} \\Rightarrow AB^2 = AH \\cdot AO$ (đpcm).'
+        ]
+      },
+      {
+        badge: 'Đề 3 • Tam giác – Chân đường cao (Đề số 5)',
+        stem: 'Cho tam giác nhọn $ABC$ có hai đường cao $BM$ và $CN$ cắt nhau tại $H$.',
+        partA: '<strong>a)</strong> Chứng minh bốn điểm $B, C, M, N$ cùng thuộc một đường tròn.',
+        partB: '<strong>b)</strong> Chứng minh $\\Delta ABM \\backsim \\Delta ACN$, từ đó suy ra $AM \\cdot AC = AN \\cdot AB$.',
+        mindA: [
+          '1. Vì $BM \\perp AC$ và $CN \\perp AB$ nên $\\widehat{BMC} = 90^\\circ$ và $\\widehat{BNC} = 90^\\circ$.',
+          '2. Hai tam giác vuông $\\Delta BMC$ và $\\Delta BNC$ có chung cạnh huyền $BC$.',
+          '3. Gọi $O$ là trung điểm của $BC \\Rightarrow OM = ON = OB = OC = \\dfrac{BC}{2}$.',
+          '4. Kết luận: 4 điểm $B, C, M, N$ cùng thuộc đường tròn tâm $O$, đường kính $BC$.'
+        ],
+        mindB: [
+          'Mục tiêu: $AM \\cdot AC = AN \\cdot AB$',
+          '⬆ Đưa về tỉ số: $\\dfrac{AM}{AN} = \\dfrac{AB}{AC}$',
+          '⬆ Chứng minh: $\\Delta ABM \\backsim \\Delta ACN$ (g.g)',
+          '⬆ Đủ 2 yếu tố: $\\widehat{AMB} = \\widehat{ANC} = 90^\\circ$ và $\\widehat{BAC}$ là góc chung.'
+        ],
+        quiz: [
+          {
+            q: 'Câu hỏi nhanh Ý a: Tâm và đường kính của đường tròn đi qua bốn điểm $B, C, M, N$ là:',
+            opts: ['Tâm là trung điểm $AH$, đường kính $AH$', 'Tâm là trung điểm $BC$, đường kính $BC$', 'Tâm là trực tâm $H$, đường kính $MN$', 'Tâm là trung điểm $AC$, đường kính $AC$'],
+            ans: 1,
+            exp: 'Vì $\\widehat{BMC} = \\widehat{BNC} = 90^\\circ$ nên 2 tam giác vuông chung cạnh huyền $BC$.'
+          },
+          {
+            q: 'Câu hỏi nhanh Ý b: Từ $\\Delta ABM \\backsim \\Delta ACN$, tỉ số nào suy ra $AM \\cdot AC = AN \\cdot AB$?',
+            opts: ['$\\dfrac{AM}{AN} = \\dfrac{AB}{AC}$', '$\\dfrac{AM}{AC} = \\dfrac{AN}{AB}$', '$\\dfrac{BM}{CN} = \\dfrac{AB}{AM}$', '$\\dfrac{AB}{AN} = \\dfrac{AM}{AC}$'],
+            ans: 0,
+            exp: 'Nhân chéo $\\dfrac{AM}{AN} = \\dfrac{AB}{AC}$ ta thu được $AM \\cdot AC = AN \\cdot AB$.'
+          }
+        ],
+        solA: [
+          '• Vì $BM, CN$ là các đường cao của $\\Delta ABC$ nên $\\widehat{BMC} = 90^\\circ$ và $\\widehat{BNC} = 90^\\circ$.',
+          '• Gọi $O$ là trung điểm của cạnh $BC$.',
+          '• Xét $\\Delta BMC$ vuông tại $M$ và $\\Delta BNC$ vuông tại $N$, các đường trung tuyến $OM, ON$ ứng với cạnh huyền $BC$ nên $OM = ON = OB = OC = \\dfrac{BC}{2}$.',
+          '• Vậy bốn điểm $B, C, M, N$ cùng thuộc đường tròn tâm $O$ (trung điểm $BC$), đường kính $BC$.'
+        ],
+        solB: [
+          '• Xét $\\Delta ABM$ và $\\Delta ACN$ có: $\\widehat{AMB} = \\widehat{ANC} = 90^\\circ$ và $\\widehat{BAC}$ chung.',
+          '• Suy ra $\\Delta ABM \\backsim \\Delta ACN$ (g.g).',
+          '• Do đó $\\dfrac{AB}{AC} = \\dfrac{AM}{AN} \\Rightarrow AM \\cdot AC = AN \\cdot AB$ (đpcm).'
+        ]
+      },
+      {
+        badge: 'Đề 4 • 2 Tiếp tuyến & Cát tuyến (Đề số 4)',
+        stem: 'Từ điểm $M$ nằm ngoài đường tròn $(O)$, kẻ hai tiếp tuyến $MA, MB$ đến đường tròn ($A, B$ là các tiếp điểm). Kẻ cát tuyến $MCD$ không đi qua tâm $O$ ($C$ nằm giữa $M$ và $D$).',
+        partA: '<strong>a)</strong> Chứng minh bốn điểm $M, A, O, B$ cùng thuộc một đường tròn.',
+        partB: '<strong>b)</strong> Chứng minh $\\Delta MAC \\backsim \\Delta MDA$, từ đó suy ra $MA^2 = MC \\cdot MD$.',
+        mindA: [
+          '1. Tính chất tiếp tuyến: $MA \\perp OA \\Rightarrow \\widehat{MAO} = 90^\\circ$; $MB \\perp OB \\Rightarrow \\widehat{MBO} = 90^\\circ$.',
+          '2. Hai tam giác vuông $\\Delta MAO$ và $\\Delta MBO$ chung cạnh huyền $MO$.',
+          '3. Gọi $I$ là trung điểm của $MO \\Rightarrow IA = IB = IM = IO = \\dfrac{MO}{2}$.',
+          '4. Kết luận: 4 điểm $M, A, O, B$ cùng thuộc đường tròn tâm $I$, đường kính $MO$.'
+        ],
+        mindB: [
+          'Mục tiêu: $MA^2 = MC \\cdot MD$',
+          '⬆ Đưa về tỉ số: $\\dfrac{MA}{MD} = \\dfrac{MC}{MA}$',
+          '⬆ Chứng minh: $\\Delta MAC \\backsim \\Delta MDA$ (g.g)',
+          '⬆ Đủ 2 yếu tố: $\\widehat{AMD}$ chung và $\\widehat{MAC} = \\widehat{MDA}$ (góc tạo bởi tia tiếp tuyến và dây cung và góc nội tiếp cùng chắn cung $AC$).'
+        ],
+        quiz: [
+          {
+            q: 'Câu hỏi nhanh Ý a: Đường tròn đi qua bốn điểm $M, A, O, B$ có tâm và đường kính là:',
+            opts: ['Tâm $O$, đường kính $CD$', 'Tâm $I$ (trung điểm $MO$), đường kính $MO$', 'Tâm là trung điểm $AB$, đường kính $AB$', 'Tâm $M$, đường kính $MA$'],
+            ans: 1,
+            exp: 'Vì $\\widehat{MAO} = \\widehat{MBO} = 90^\\circ$ nên 2 tam giác vuông chung cạnh huyền $MO$.'
+          },
+          {
+            q: 'Câu hỏi nhanh Ý b: Vì sao $\\widehat{MAC} = \\widehat{MDA}$ trong $\\Delta MAC$ và $\\Delta MDA$?',
+            opts: ['Hai góc đối đỉnh', 'Hai góc so le trong', 'Góc tạo bởi tia tiếp tuyến – dây cung và góc nội tiếp cùng chắn cung $AC$', 'Hai góc cùng phụ với $\\widehat{AMD}$'],
+            ans: 2,
+            exp: 'Trong $(O)$, $\\widehat{MAC}$ là góc tạo bởi tia tiếp tuyến $MA$ và dây $AC$; $\\widehat{MDA}$ là góc nội tiếp cùng chắn cung nhỏ $AC$.'
+          }
+        ],
+        solA: [
+          '• Vì $MA, MB$ là hai tiếp tuyến của $(O)$ nên $\\widehat{MAO} = \\widehat{MBO} = 90^\\circ$.',
+          '• Gọi $I$ là trung điểm của $MO$. Trong hai tam giác vuông $\\Delta MAO$ và $\\Delta MBO$, các đường trung tuyến $IA, IB$ ứng với cạnh huyền $MO$ nên $IM = IA = IO = IB = \\dfrac{MO}{2}$.',
+          '• Vậy bốn điểm $M, A, O, B$ cùng thuộc đường tròn tâm $I$, đường kính $MO$.'
+        ],
+        solB: [
+          '• Xét $\\Delta MAC$ và $\\Delta MDA$ có: $\\widehat{AMD}$ là góc chung và $\\widehat{MAC} = \\widehat{MDA}$ (góc tạo bởi tia tiếp tuyến và dây cung và góc nội tiếp cùng chắn cung nhỏ $AC$).',
+          '• Suy ra $\\Delta MAC \\backsim \\Delta MDA$ (g.g).',
+          '• Do đó $\\dfrac{MA}{MD} = \\dfrac{MC}{MA} \\Rightarrow MA^2 = MC \\cdot MD$ (đpcm).'
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       4. HÌNH VẼ MẪU SVG CHÍNH XÁC TUYỆT ĐỐI VỀ HÌNH HỌC CHO CẢ 4 ĐỀ
+       ========================================================================== */
+    function projectPoint(P, A, B) {
+      const abx = B.x - A.x, aby = B.y - A.y;
+      const t = ((P.x - A.x) * abx + (P.y - A.y) * aby) / (abx * abx + aby * aby);
+      return { x: A.x + t * abx, y: A.y + t * aby };
+    }
+
+    function intersectLines(A, B, C, D) {
+      const a1 = B.y - A.y, b1 = A.x - B.x, c1 = a1 * A.x + b1 * A.y;
+      const a2 = D.y - C.y, b2 = C.x - D.x, c2 = a2 * C.x + b2 * C.y;
+      const det = a1 * b2 - a2 * b1;
+      return { x: (b2 * c1 - b1 * c2) / det, y: (a1 * c2 - a2 * c1) / det };
+    }
+
+    function rightAngleSVG(V, P1, P2, size = 14) {
+      const d1 = Math.hypot(P1.x - V.x, P1.y - V.y) || 1;
+      const d2 = Math.hypot(P2.x - V.x, P2.y - V.y) || 1;
+      const u1x = (P1.x - V.x) / d1, u1y = (P1.y - V.y) / d1;
+      const u2x = (P2.x - V.x) / d2, u2y = (P2.y - V.y) / d2;
+      const q1x = V.x + u1x * size, q1y = V.y + u1y * size;
+      const q2x = V.x + u2x * size, q2y = V.y + u2y * size;
+      const cx = q1x + u2x * size, cy = q1y + u2y * size;
+      return `<path d="M ${q1x.toFixed(1)} ${q1y.toFixed(1)} L ${cx.toFixed(1)} ${cy.toFixed(1)} L ${q2x.toFixed(1)} ${q2y.toFixed(1)}" fill="none" stroke="#0f172a" stroke-width="2" />`;
+    }
+
+    function ptSVG(P, lbl, dx, dy, col = '#0f172a') {
+      return `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5" />
+              <text x="${(P.x + dx).toFixed(1)}" y="${(P.y + dy).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="900" font-style="italic" fill="${col}">${lbl}</text>`;
+    }
+
+    let curExamIdx = 0;
+    let templateOpacity = 0;
+    let showCircleA = false;
+    let showTriB = false;
+
+    function renderRefSVG() {
+      const svg = document.getElementById('refSvgLayer');
+      svg.style.opacity = String(templateOpacity);
+
+      let html = '';
+
+      if (curExamIdx === 0) {
+        // Đề 1: ΔABC nhọn (AB < AC), đường cao BD, CE cắt nhau tại H
+        const A = { x: 220, y: 66 }, B = { x: 100, y: 365 }, C = { x: 500, y: 365 };
+        const D = projectPoint(B, A, C);
+        const E = projectPoint(C, A, B);
+        const H = intersectLines(B, D, C, E);
+        const I = { x: (A.x + H.x) / 2, y: (A.y + H.y) / 2 };
+        const rI = Math.hypot(A.x - I.x, A.y - I.y);
+
+        if (showTriB) {
+          html += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${D.x.toFixed(1)},${D.y.toFixed(1)}" fill="rgba(124, 58, 237, 0.18)" stroke="#7c3aed" stroke-width="2" />`;
+          html += `<polygon points="${A.x},${A.y} ${C.x},${C.y} ${E.x.toFixed(1)},${E.y.toFixed(1)}" fill="rgba(37, 99, 235, 0.16)" stroke="#2563eb" stroke-width="2" />`;
+        }
+        if (showCircleA) {
+          html += `<circle cx="${I.x.toFixed(1)}" cy="${I.y.toFixed(1)}" r="${rI.toFixed(1)}" fill="rgba(234, 88, 12, 0.1)" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 4" />`;
+          html += `<line x1="${A.x}" y1="${A.y}" x2="${H.x.toFixed(1)}" y2="${H.y.toFixed(1)}" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5 4" />`;
+          html += ptSVG(I, 'I', -16, 6, '#ea580c');
+        }
+        html += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round" />`;
+        html += `<line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#1d4ed8" stroke-width="2.4" />`;
+        html += `<line x1="${C.x}" y1="${C.y}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="#1d4ed8" stroke-width="2.4" />`;
+        html += rightAngleSVG(D, A, B, 14) + rightAngleSVG(E, A, C, 14);
+        html += ptSVG(A, 'A', 0, -14) + ptSVG(B, 'B', -18, 12) + ptSVG(C, 'C', 18, 12);
+        html += ptSVG(D, 'D', 18, -4) + ptSVG(E, 'E', -18, -4) + ptSVG(H, 'H', 4, 24, '#dc2626');
+      } else if (curExamIdx === 1) {
+        // Đề 2: (O; R), A ngoài (O), 2 tiếp tuyến AB, AC, H = OA ∩ BC
+        const O = { x: 400, y: 220 }, R = 115, A = { x: 105, y: 220 };
+        const OA = O.x - A.x;
+        const cosT = R / OA, sinT = Math.sqrt(1 - cosT * cosT);
+        const B = { x: O.x - R * cosT, y: O.y - R * sinT };
+        const C = { x: O.x - R * cosT, y: O.y + R * sinT };
+        const H = { x: B.x, y: O.y };
+        const I = { x: (A.x + O.x) / 2, y: O.y };
+
+        if (showTriB) {
+          html += `<polygon points="${A.x},${A.y} ${H.x.toFixed(1)},${H.y} ${B.x.toFixed(1)},${B.y.toFixed(1)}" fill="rgba(124, 58, 237, 0.24)" stroke="#7c3aed" stroke-width="2.2" />`;
+          html += `<polygon points="${A.x},${A.y} ${B.x.toFixed(1)},${B.y.toFixed(1)} ${O.x},${O.y}" fill="rgba(37, 99, 235, 0.14)" stroke="#2563eb" stroke-width="2" />`;
+        }
+        if (showCircleA) {
+          html += `<circle cx="${I.x.toFixed(1)}" cy="${I.y}" r="${(OA / 2).toFixed(1)}" fill="rgba(234, 88, 12, 0.08)" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 4" />`;
+          html += ptSVG(I, 'I', 0, -14, '#ea580c');
+        }
+        html += `<circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="#0f172a" stroke-width="2.8" />`;
+        html += `<line x1="${A.x}" y1="${A.y}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#0f172a" stroke-width="2.6" />`;
+        html += `<line x1="${A.x}" y1="${A.y}" x2="${C.x.toFixed(1)}" y2="${C.y.toFixed(1)}" stroke="#0f172a" stroke-width="2.6" />`;
+        html += `<line x1="${A.x}" y1="${A.y}" x2="${O.x}" y2="${O.y}" stroke="#1d4ed8" stroke-width="2.2" />`;
+        html += `<line x1="${O.x}" y1="${O.y}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#475569" stroke-width="2" />`;
+        html += `<line x1="${O.x}" y1="${O.y}" x2="${C.x.toFixed(1)}" y2="${C.y.toFixed(1)}" stroke="#475569" stroke-width="2" />`;
+        html += `<line x1="${B.x.toFixed(1)}" y1="${B.y.toFixed(1)}" x2="${C.x.toFixed(1)}" y2="${C.y.toFixed(1)}" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 4" />`;
+        html += rightAngleSVG(B, A, O, 14) + rightAngleSVG(C, A, O, 14) + rightAngleSVG(H, A, B, 13);
+        html += ptSVG(A, 'A', -18, 6) + ptSVG(O, 'O', 18, 6) + ptSVG(B, 'B', 0, -16) + ptSVG(C, 'C', 0, 24) + ptSVG(H, 'H', 14, 22, '#dc2626');
+      } else if (curExamIdx === 2) {
+        // Đề 3: ΔABC nhọn, đường cao BM, CN cắt nhau tại H -> 4 điểm B, C, M, N
+        const A = { x: 230, y: 66 }, B = { x: 100, y: 355 }, C = { x: 500, y: 355 };
+        const M = projectPoint(B, A, C);
+        const N = projectPoint(C, A, B);
+        const H = intersectLines(B, M, C, N);
+        const O = { x: (B.x + C.x) / 2, y: B.y };
+        const rO = (C.x - B.x) / 2;
+
+        if (showTriB) {
+          html += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${M.x.toFixed(1)},${M.y.toFixed(1)}" fill="rgba(124, 58, 237, 0.18)" stroke="#7c3aed" stroke-width="2" />`;
+          html += `<polygon points="${A.x},${A.y} ${C.x},${C.y} ${N.x.toFixed(1)},${N.y.toFixed(1)}" fill="rgba(37, 99, 235, 0.16)" stroke="#2563eb" stroke-width="2" />`;
+        }
+        if (showCircleA) {
+          html += `<circle cx="${O.x}" cy="${O.y}" r="${rO}" fill="rgba(234, 88, 12, 0.08)" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 4" />`;
+          html += ptSVG(O, 'O', 0, 24, '#ea580c');
+        }
+        html += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round" />`;
+        html += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#1d4ed8" stroke-width="2.4" />`;
+        html += `<line x1="${C.x}" y1="${C.y}" x2="${N.x.toFixed(1)}" y2="${N.y.toFixed(1)}" stroke="#1d4ed8" stroke-width="2.4" />`;
+        html += `<line x1="${M.x.toFixed(1)}" y1="${M.y.toFixed(1)}" x2="${N.x.toFixed(1)}" y2="${N.y.toFixed(1)}" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4" />`;
+        html += rightAngleSVG(M, A, B, 14) + rightAngleSVG(N, A, C, 14);
+        html += ptSVG(A, 'A', 0, -14) + ptSVG(B, 'B', -18, 12) + ptSVG(C, 'C', 18, 12);
+        html += ptSVG(M, 'M', 18, -4) + ptSVG(N, 'N', -18, -4) + ptSVG(H, 'H', 4, 24, '#dc2626');
+      } else {
+        // Đề 4: (O), M ngoài (O), 2 tiếp tuyến MA, MB, cát tuyến MCD
+        const O = { x: 400, y: 220 }, R = 112, M = { x: 95, y: 220 };
+        const MO = O.x - M.x;
+        const cosT = R / MO, sinT = Math.sqrt(1 - cosT * cosT);
+        const A = { x: O.x - R * cosT, y: O.y - R * sinT };
+        const B = { x: O.x - R * cosT, y: O.y + R * sinT };
+        const I = { x: (M.x + O.x) / 2, y: O.y };
+
+        // Cát tuyến từ M đi theo góc +14° cắt (O; R) tại C và D
+        const ang = (14 * Math.PI) / 180;
+        const ux = Math.cos(ang), uy = Math.sin(ang);
+        const dx = M.x - O.x, dy = M.y - O.y;
+        const bCoeff = 2 * (dx * ux + dy * uy);
+        const cCoeff = dx * dx + dy * dy - R * R;
+        const disc = Math.sqrt(bCoeff * bCoeff - 4 * cCoeff);
+        const t1 = (-bCoeff - disc) / 2;
+        const t2 = (-bCoeff + disc) / 2;
+        const C = { x: M.x + t1 * ux, y: M.y + t1 * uy };
+        const D = { x: M.x + t2 * ux, y: M.y + t2 * uy };
+
+        if (showTriB) {
+          html += `<polygon points="${M.x},${M.y} ${A.x.toFixed(1)},${A.y.toFixed(1)} ${D.x.toFixed(1)},${D.y.toFixed(1)}" fill="rgba(37, 99, 235, 0.14)" stroke="#2563eb" stroke-width="2" />`;
+          html += `<polygon points="${M.x},${M.y} ${A.x.toFixed(1)},${A.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)}" fill="rgba(124, 58, 237, 0.24)" stroke="#7c3aed" stroke-width="2.2" />`;
+        }
+        if (showCircleA) {
+          html += `<circle cx="${I.x.toFixed(1)}" cy="${I.y}" r="${(MO / 2).toFixed(1)}" fill="rgba(234, 88, 12, 0.08)" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 4" />`;
+          html += ptSVG(I, 'I', 0, -14, '#ea580c');
+        }
+        html += `<circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="#0f172a" stroke-width="2.8" />`;
+        html += `<line x1="${M.x}" y1="${M.y}" x2="${A.x.toFixed(1)}" y2="${A.y.toFixed(1)}" stroke="#0f172a" stroke-width="2.6" />`;
+        html += `<line x1="${M.x}" y1="${M.y}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#0f172a" stroke-width="2.6" />`;
+        html += `<line x1="${M.x}" y1="${M.y}" x2="${O.x}" y2="${O.y}" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 4" />`;
+        html += `<line x1="${O.x}" y1="${O.y}" x2="${A.x.toFixed(1)}" y2="${A.y.toFixed(1)}" stroke="#475569" stroke-width="2" />`;
+        html += `<line x1="${O.x}" y1="${O.y}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#475569" stroke-width="2" />`;
+        html += `<line x1="${M.x}" y1="${M.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#1d4ed8" stroke-width="2.6" />`;
+        html += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${C.x.toFixed(1)}" y2="${C.y.toFixed(1)}" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 4" />`;
+        html += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4" />`;
+        html += rightAngleSVG(A, M, O, 14) + rightAngleSVG(B, M, O, 14);
+        html += ptSVG(M, 'M', -18, 6) + ptSVG(O, 'O', 16, -6) + ptSVG(A, 'A', 0, -16) + ptSVG(B, 'B', 0, 24);
+        html += ptSVG(C, 'C', -14, 22, '#dc2626') + ptSVG(D, 'D', 18, 12, '#dc2626');
+      }
+
+      svg.innerHTML = html;
+    }
+
+    /* ==========================================================================
+       5. CẬP NHẬT GIAO DIỆN CỘT TRÁI THEO ĐỀ ĐANG CHỌN
+       ========================================================================== */
+    function loadExam(idx) {
+      curExamIdx = idx;
+      const ex = EXAMS[idx];
+
+      document.querySelectorAll('#examSelector .exam-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.ex) === idx);
+      });
+
+      document.getElementById('probBadge').textContent = ex.badge;
+      document.getElementById('probStem').innerHTML = ex.stem;
+      document.getElementById('probPartA').innerHTML = ex.partA;
+      document.getElementById('probPartB').innerHTML = ex.partB;
+
+      document.getElementById('mindFlowA').innerHTML = ex.mindA.map(l => `<div class="flow-node">${l}</div>`).join('');
+      document.getElementById('mindFlowB').innerHTML = ex.mindB.map(l => `<div class="flow-node">${l}</div>`).join('');
+
+      document.getElementById('quizContainer').innerHTML = ex.quiz.map((q, qi) => `
+        <div class="quiz-block">
+          <div class="quiz-q">${q.q}</div>
+          <div class="quiz-opts" id="qOpts${qi}">
+            ${q.opts.map((o, oi) => `<button class="quiz-opt" onclick="checkQuickQuiz(${qi}, ${oi}, this)">${o}</button>`).join('')}
+          </div>
+          <div class="quiz-fb" id="qFb${qi}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('solContentA').innerHTML = ex.solA.map(l => `<div class="sol-line">${l}</div>`).join('');
+      document.getElementById('solContentB').innerHTML = ex.solB.map(l => `<div class="sol-line">${l}</div>`).join('');
+
+      // Render KaTeX cho toàn bộ cột trái
+      renderMathIn(document.querySelector('.left-col'));
+      renderRefSVG();
+    }
+
+    function checkQuickQuiz(qi, oi, btn) {
+      const q = EXAMS[curExamIdx].quiz[qi];
+      const opts = document.querySelectorAll(`#qOpts${qi} .quiz-opt`);
+      opts.forEach(b => b.classList.remove('opt-ok', 'opt-err'));
+      const fb = document.getElementById(`qFb${qi}`);
+
+      if (oi === q.ans) {
+        btn.classList.add('opt-ok');
+        SoundFX.ok();
+        fb.className = 'quiz-fb show ok';
+        fb.innerHTML = `✅ Chính xác! ${q.exp}`;
+      } else {
+        btn.classList.add('opt-err');
+        SoundFX.err();
+        fb.className = 'quiz-fb show err';
+        fb.innerHTML = '❌ Chưa đúng! Bạn hãy xem lại sơ đồ tư duy ở Tab 1 nhé.';
+      }
+      renderMathIn(fb);
+    }
+
+    // Nút tô sáng từ cột trái -> tự động bật hình mẫu chuẩn 100% và bật lớp tương ứng
+    function highlightFromLeft(which) {
+      SoundFX.click();
+      if (templateOpacity === 0) setTemplateMode(1);
+      if (which === 'a') {
+        showCircleA = !showCircleA;
+        updateToggleChips();
+      } else {
+        showTriB = !showTriB;
+        updateToggleChips();
+      }
+      renderRefSVG();
+    }
+
+    document.querySelectorAll('#examSelector .exam-btn').forEach(b => {
+      b.addEventListener('click', () => { SoundFX.click(); loadExam(Number(b.dataset.ex)); });
+    });
+
+    document.querySelectorAll('.left-tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.click();
+        const id = b.dataset.ltab;
+        document.querySelectorAll('.left-tab-btn').forEach(x => x.classList.toggle('active', x === b));
+        ['tabMind', 'tabQuiz', 'tabSol'].forEach(t => document.getElementById(t).classList.toggle('active', t === id));
+      });
+    });
+
+    /* ==========================================================================
+       6. CHẾ ĐỘ HÌNH MẪU CHUẨN (0% / 30% / 100%) & 2 CÔNG TẮC TÔ SÁNG
+       ========================================================================== */
+    function setTemplateMode(op) {
+      templateOpacity = op;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.mode) === op));
+      renderRefSVG();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.addEventListener('click', () => { SoundFX.click(); setTemplateMode(Number(b.dataset.mode)); });
+    });
+
+    function updateToggleChips() {
+      const ca = document.getElementById('toggleCircleA');
+      const tb = document.getElementById('toggleTriB');
+      ca.classList.toggle('on-a', showCircleA);
+      tb.classList.toggle('on-b', showTriB);
+      document.getElementById('icoCircleA').textContent = showCircleA ? '☑' : '☐';
+      document.getElementById('icoTriB').textContent = showTriB ? '☑' : '☐';
+    }
+
+    document.getElementById('toggleCircleA').addEventListener('click', () => {
+      SoundFX.click();
+      showCircleA = !showCircleA;
+      if (showCircleA && templateOpacity === 0) setTemplateMode(1);
+      updateToggleChips();
+      renderRefSVG();
+    });
+
+    document.getElementById('toggleTriB').addEventListener('click', () => {
+      SoundFX.click();
+      showTriB = !showTriB;
+      if (showTriB && templateOpacity === 0) setTemplateMode(1);
+      updateToggleChips();
+      renderRefSVG();
+    });
+
+    /* ==========================================================================
+       7. BẢNG VẼ HÌNH HỌC TƯƠNG TÁC (POINTER EVENTS + SNAP 16PX + UNDO/CLEAR)
+       ========================================================================== */
+    const drawSvg = document.getElementById('drawSvgLayer');
+    const userGroup = document.getElementById('userItemsGroup');
+    const previewGroup = document.getElementById('previewGroup');
+    const snapRing = document.getElementById('snapRing');
+    const boardStatus = document.getElementById('boardStatus');
+
+    const AUTO_LABELS = ['A', 'B', 'C', 'D', 'E', 'H', 'I', 'M', 'N', 'O', 'K', 'P'];
+    let curTool = 'point';
+    let curColor = '#0f172a';
+    let curDashed = false;
+    let userItems = []; // { type, ... }
+    let isDrawing = false;
+    let startPt = null;
+    let freePts = [];
+
+    const TOOL_HINTS = {
+      point: 'Công cụ: Chấm điểm (Chạm vào bảng để đặt điểm có nhãn)',
+      segment: 'Công cụ: Đoạn thẳng (Kéo giữa 2 điểm — tự động bắt dính 16px)',
+      circle: 'Công cụ: Đường tròn (Bấm tâm rồi kéo ra bán kính tùy ý)',
+      rightangle: 'Công cụ: Góc vuông (Chạm để đặt; chạm lại ký hiệu để xoay 90°)',
+      freehand: 'Công cụ: Bút vẽ tự do (Kéo để khoanh vùng hoặc ghi chú)'
+    };
+
+    function clientToBoardPt(clientX, clientY) {
+      const rect = drawSvg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 600,
+        y: ((clientY - rect.top) / rect.height) * 440
+      };
+    }
+
+    function findSnapPoint(pt) {
+      let best = null, minD = 16;
+      for (const it of userItems) {
+        if (it.type === 'point') {
+          const d = Math.hypot(it.x - pt.x, it.y - pt.y);
+          if (d < minD) { minD = d; best = { x: it.x, y: it.y }; }
+        }
+      }
+      return best;
+    }
+
+    function nextAutoLabel() {
+      const used = new Set(userItems.filter(it => it.type === 'point').map(it => it.label));
+      for (const ch of AUTO_LABELS) { if (!used.has(ch)) return ch; }
+      return 'P' + (used.size + 1);
+    }
+
+    function renderUserItems() {
+      let html = '';
+      for (const it of userItems) {
+        const dash = it.dashed ? 'stroke-dasharray="7 5"' : '';
+        if (it.type === 'segment') {
+          html += `<line x1="${it.x1.toFixed(1)}" y1="${it.y1.toFixed(1)}" x2="${it.x2.toFixed(1)}" y2="${it.y2.toFixed(1)}" stroke="${it.color}" stroke-width="2.8" stroke-linecap="round" ${dash} />`;
+        } else if (it.type === 'circle') {
+          html += `<circle cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.r.toFixed(1)}" fill="none" stroke="${it.color}" stroke-width="2.6" ${dash} />`;
+        } else if (it.type === 'freehand') {
+          const d = it.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          html += `<path d="${d}" fill="none" stroke="${it.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" ${dash} />`;
+        } else if (it.type === 'rightangle') {
+          const s = 15;
+          html += `<g transform="translate(${it.x.toFixed(1)}, ${it.y.toFixed(1)}) rotate(${it.rot})">
+                     <path d="M ${s} 0 L ${s} ${-s} L 0 ${-s}" fill="rgba(37,99,235,0.12)" stroke="${it.color}" stroke-width="2.2" />
+                   </g>`;
+        } else if (it.type === 'point') {
+          html += `<circle cx="${it.x.toFixed(1)}" cy="${it.y.toFixed(1)}" r="4.8" fill="${it.color}" stroke="#ffffff" stroke-width="1.8" />
+                   <text x="${(it.x + 11).toFixed(1)}" y="${(it.y - 9).toFixed(1)}" font-size="17" font-weight="900" font-style="italic" fill="${it.color}">${it.label}</text>`;
+        }
+      }
+      userGroup.innerHTML = html;
+    }
+
+    drawSvg.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      drawSvg.setPointerCapture(e.pointerId);
+      const raw = clientToBoardPt(e.clientX, e.clientY);
+      const snapped = (curTool === 'segment' || curTool === 'circle' || curTool === 'rightangle') ? findSnapPoint(raw) : null;
+      const pt = snapped || raw;
+      if (snapped) SoundFX.snap();
+
+      if (curTool === 'point') {
+        const sel = document.getElementById('pointLabelSelect').value;
+        const lbl = sel === 'AUTO' ? nextAutoLabel() : sel;
+        userItems.push({ type: 'point', x: pt.x, y: pt.y, label: lbl, color: curColor });
+        SoundFX.click();
+        renderUserItems();
+      } else if (curTool === 'rightangle') {
+        // Nếu bấm gần một ký hiệu góc vuông đã có -> xoay thêm 90°
+        const existing = userItems.find(it => it.type === 'rightangle' && Math.hypot(it.x - pt.x, it.y - pt.y) < 18);
+        if (existing) {
+          existing.rot = (existing.rot + 90) % 360;
+        } else {
+          userItems.push({ type: 'rightangle', x: pt.x, y: pt.y, rot: 0, color: curColor });
+        }
+        SoundFX.click();
+        renderUserItems();
+      } else if (curTool === 'segment' || curTool === 'circle') {
+        isDrawing = true;
+        startPt = pt;
+      } else if (curTool === 'freehand') {
+        isDrawing = true;
+        freePts = [pt];
+      }
+    });
+
+    drawSvg.addEventListener('pointermove', e => {
+      const raw = clientToBoardPt(e.clientX, e.clientY);
+      const snapped = (curTool === 'segment' || curTool === 'circle' || curTool === 'rightangle') ? findSnapPoint(raw) : null;
+
+      if (snapped) {
+        snapRing.setAttribute('cx', snapped.x.toFixed(1));
+        snapRing.setAttribute('cy', snapped.y.toFixed(1));
+        snapRing.style.display = 'block';
+      } else {
+        snapRing.style.display = 'none';
+      }
+
+      if (!isDrawing) return;
+      const pt = snapped || raw;
+      const dash = curDashed ? 'stroke-dasharray="7 5"' : '';
+
+      if (curTool === 'segment') {
+        previewGroup.innerHTML = `<line x1="${startPt.x.toFixed(1)}" y1="${startPt.y.toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${pt.y.toFixed(1)}" stroke="${curColor}" stroke-width="2.6" opacity="0.75" ${dash} />`;
+      } else if (curTool === 'circle') {
+        const r = Math.hypot(pt.x - startPt.x, pt.y - startPt.y);
+        previewGroup.innerHTML = `<circle cx="${startPt.x.toFixed(1)}" cy="${startPt.y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${curColor}" stroke-width="2.4" opacity="0.75" ${dash} />`;
+      } else if (curTool === 'freehand') {
+        freePts.push(pt);
+        const d = freePts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        previewGroup.innerHTML = `<path d="${d}" fill="none" stroke="${curColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${dash} />`;
+      }
+    });
+
+    function finishDraw(e) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      previewGroup.innerHTML = '';
+      const raw = clientToBoardPt(e.clientX, e.clientY);
+      const snapped = (curTool === 'segment' || curTool === 'circle') ? findSnapPoint(raw) : null;
+      const pt = snapped || raw;
+
+      if (curTool === 'segment') {
+        if (Math.hypot(pt.x - startPt.x, pt.y - startPt.y) > 4) {
+          userItems.push({ type: 'segment', x1: startPt.x, y1: startPt.y, x2: pt.x, y2: pt.y, color: curColor, dashed: curDashed });
+          SoundFX.click();
+        }
+      } else if (curTool === 'circle') {
+        const r = Math.hypot(pt.x - startPt.x, pt.y - startPt.y);
+        if (r > 6) {
+          userItems.push({ type: 'circle', cx: startPt.x, cy: startPt.y, r, color: curColor, dashed: curDashed });
+          SoundFX.click();
+        }
+      } else if (curTool === 'freehand' && freePts.length > 1) {
+        userItems.push({ type: 'freehand', pts: [...freePts], color: curColor, dashed: curDashed });
+      }
+      renderUserItems();
+    }
+
+    drawSvg.addEventListener('pointerup', finishDraw);
+    drawSvg.addEventListener('pointercancel', () => { isDrawing = false; previewGroup.innerHTML = ''; });
+
+    // Gắn sự kiện thanh công cụ vẽ
+    document.querySelectorAll('[data-tool]').forEach(b => {
+      b.addEventListener('click', () => {
+        SoundFX.click();
+        curTool = b.dataset.tool;
+        document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('active', x === b));
+        boardStatus.textContent = TOOL_HINTS[curTool];
+      });
+    });
+
+    document.getElementById('btnSolidLine').addEventListener('click', () => {
+      SoundFX.click(); curDashed = false;
+      document.getElementById('btnSolidLine').classList.add('active');
+      document.getElementById('btnDashLine').classList.remove('active');
+    });
+    document.getElementById('btnDashLine').addEventListener('click', () => {
+      SoundFX.click(); curDashed = true;
+      document.getElementById('btnDashLine').classList.add('active');
+      document.getElementById('btnSolidLine').classList.remove('active');
+    });
+
+    document.querySelectorAll('.color-dot').forEach(d => {
+      d.addEventListener('click', () => {
+        SoundFX.click(); curColor = d.dataset.col;
+        document.querySelectorAll('.color-dot').forEach(x => x.classList.toggle('active', x === d));
+      });
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      if (userItems.length > 0) { SoundFX.click(); userItems.pop(); renderUserItems(); }
+    });
+    document.getElementById('btnClear').addEventListener('click', () => {
+      if (userItems.length > 0) { SoundFX.click(); userItems = []; renderUserItems(); }
+    });
+    document.getElementById('btnGrid').addEventListener('click', e => {
+      SoundFX.click();
+      const g = document.getElementById('gridSvgLayer');
+      const on = g.style.display !== 'none';
+      g.style.display = on ? 'none' : 'block';
+      e.currentTarget.classList.toggle('active', !on);
+    });
+
+    /* ==========================================================================
+       KHỞI TẠO KHI TẢI TRANG
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadExam(0);
+      setTemplateMode(0);
+      updateToggleChips();
+    });
+  </script>
+</body>
+</html>

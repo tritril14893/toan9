@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toán 9 KNTT: Bài 17 - Vị trí tương đối của hai đường tròn</title>
+    <style>
+        /* Reset & Design Tokens (100% Offline, không phụ thuộc CDN) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --radius-xl: 20px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --shadow-md: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
+            --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+        }
+
+        body {
+            font-family: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Khung chuẩn 16:9 widescreen tự co giãn */
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f5f3ff 48%, #fef3c7 100%);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Họa tiết lưới chấm bi pastel */
+        .stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(2, 132, 199, 0.14) 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px 10px 28px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #fff;
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+            white-space: nowrap;
+        }
+
+        .title {
+            font-size: clamp(15px, 1.75vw, 22px);
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.78);
+            padding: 5px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-weight: 800;
+            font-size: 13.5px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #0284c7;
+            background: rgba(2, 132, 199, 0.08);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+
+        .sfx-btn {
+            border: 1px solid #bae6fd;
+            background: rgba(255, 255, 255, 0.88);
+            color: #0369a1;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .sfx-btn:hover {
+            background: #e0f2fe;
+        }
+
+        /* Main Views */
+        .main-content {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            overflow: hidden;
+            padding: 4px 28px 18px 28px;
+        }
+
+        .view {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .view.active {
+            display: grid;
+        }
+
+        /* VIEW 1: MÔ PHỎNG TƯƠNG TÁC */
+        #view-sim.active {
+            grid-template-columns: 1.55fr 1fr;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .canvas-panel {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: var(--radius-xl);
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .hint-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .svg-wrap {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            touch-action: none;
+        }
+
+        #simSvg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: default;
+        }
+
+        #drag-handle {
+            cursor: grab;
+            transition: filter 0.15s ease;
+        }
+
+        #drag-handle:hover {
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
+        }
+
+        #drag-handle.dragging {
+            cursor: grabbing;
+            filter: drop-shadow(0 0 12px rgba(234, 88, 12, 0.95));
+        }
+
+        /* Cột bên phải: Trạng thái + Điều khiển */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #ffffff;
+        }
+
+        .status-card {
+            border-left: 7px solid var(--primary);
+            transition: border-color 0.25s ease;
+        }
+
+        .status-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .status-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+        }
+
+        .common-pts-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .status-name {
+            font-size: clamp(18px, 1.8vw, 24px);
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .formula-box {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #1e293b;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .metric-chip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 6px 4px;
+            font-size: 12px;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .metric-chip strong {
+            display: block;
+            font-size: 14px;
+            color: #0f172a;
+            margin-top: 1px;
+        }
+
+        .note-line {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #334155;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        /* Sliders */
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .slider-val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-size: 12.5px;
+        }
+
+        .val-R { background: #e0f2fe; color: #0369a1; }
+        .val-r { background: #fef3c7; color: #b45309; }
+        .val-d { background: #ede9fe; color: #6d28d9; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0284c7;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            cursor: grab;
+        }
+
+        #slider-r::-webkit-slider-thumb { background: #f59e0b; }
+        #slider-d::-webkit-slider-thumb { background: #7c3aed; }
+
+        /* Presets */
+        .presets-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .preset-btn {
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            border-color: #0284c7;
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        .preset-btn.active {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border-color: #0369a1;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3);
+        }
+
+        /* VIEW 2: TRẮC NGHIỆM 5 CÂU */
+        #view-quiz.active {
+            grid-template-columns: 1fr;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 920px;
+            height: 100%;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 3px solid #fff;
+            box-shadow: var(--shadow-lg);
+            padding: 22px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .quiz-progress-pills {
+            display: flex;
+            gap: 8px;
+        }
+
+        .q-pill {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 800;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .q-pill.current {
+            border-color: #0284c7;
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: scale(1.08);
+        }
+
+        .q-pill.done-ok {
+            border-color: #16a34a;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .q-pill.done-err {
+            border-color: #dc2626;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #fcd34d;
+        }
+
+        .quiz-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 16px 0;
+        }
+
+        .q-text {
+            font-size: clamp(18px, 1.8vw, 23px);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+
+        .q-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .q-opt {
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: clamp(14.5px, 1.3vw, 17px);
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .q-opt:hover:not(:disabled) {
+            border-color: #0284c7;
+            background: #f0f9ff;
+            transform: translateY(-2px);
+        }
+
+        .q-opt .opt-letter {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .q-opt.correct {
+            border-color: #16a34a;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .q-opt.correct .opt-letter {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .q-opt.wrong {
+            border-color: #dc2626;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .q-opt.wrong .opt-letter {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .q-feedback {
+            margin-top: 16px;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.45;
+            display: none;
+        }
+
+        .q-feedback.ok {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 2px solid #6ee7b7;
+        }
+
+        .q-feedback.err {
+            display: block;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 2px solid #fca5a5;
+        }
+
+        .quiz-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn-nav {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-prev {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-prev:hover:not(:disabled) { background: #e2e8f0; }
+
+        .btn-next {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        }
+
+        .btn-next:hover { filter: brightness(1.08); }
+
+        .btn-reset {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1.5px solid #fcd34d;
+        }
+
+        .btn-reset:hover { background: #fde68a; }
+
+        .btn-nav:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Responsive cho màn hình nhỏ */
+        @media (max-width: 960px) {
+            body { overflow: auto; }
+            .stage { aspect-ratio: auto; min-height: 96vh; }
+            #view-sim.active { grid-template-columns: 1fr; }
+            .svg-wrap { min-height: 300px; }
+            .q-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="stage">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand">
+            <span class="brand-badge">TOÁN 9 KNTT</span>
+            <h1 class="title">Bài 17: Vị trí tương đối của hai đường tròn</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <nav class="nav-tabs" aria-label="Chuyển chế độ">
+                <button class="tab-btn active" id="tab-sim" onclick="switchTab('sim')">🎯 Mô phỏng tương tác</button>
+                <button class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')">⚡ Trắc nghiệm (5 câu)</button>
+            </nav>
+            <button class="sfx-btn" id="btnSfx" onclick="toggleSfx()" title="Bật/Tắt hiệu ứng âm thanh">🔔 Âm thanh</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- VIEW 1: MÔ PHỎNG TƯƠNG TÁC -->
+        <section id="view-sim" class="view active">
+            <!-- Panel trái: Vùng vẽ SVG kéo thả -->
+            <div class="canvas-panel">
+                <div class="canvas-toolbar">
+                    <span>Đường tròn <strong style="color:#0284c7;">(O; R)</strong> cố định • Đường tròn <strong style="color:#d97706;">(O'; r)</strong> di động</span>
+                    <span class="hint-pill">✋ Kéo thả tâm O' trực tiếp trên hình</span>
+                </div>
+                <div class="svg-wrap">
+                    <svg id="simSvg" viewBox="0 0 680 420" preserveAspectRatio="xMidYMid meet">
+                        <!-- Lưới tọa độ nhẹ -->
+                        <defs>
+                            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="680" height="420" fill="url(#grid)"/>
+                        <!-- Trục nối tâm ngang gợi ý -->
+                        <line x1="20" y1="210" x2="660" y2="210" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+                        <!-- Đường tròn (O; R) cố định -->
+                        <circle id="circleO" cx="240" cy="210" r="100" fill="rgba(2, 132, 199, 0.13)" stroke="#0284c7" stroke-width="4"/>
+                        <!-- Đường tròn (O'; r) di động -->
+                        <circle id="circleO2" cx="380" cy="210" r="60" fill="rgba(245, 158, 11, 0.16)" stroke="#d97706" stroke-width="4"/>
+
+                        <!-- Đường nối tâm OO' -->
+                        <line id="lineOO" x1="240" y1="210" x2="380" y2="210" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
+                        <!-- Nhãn d = OO' -->
+                        <g id="labelDGroup">
+                            <rect id="labelDBg" x="282" y="180" width="56" height="22" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+                            <text id="labelD" x="310" y="195" text-anchor="middle" font-size="13" font-weight="800" fill="#6d28d9">d = 7.0</text>
+                        </g>
+
+                        <!-- Dây chung AB (khi cắt nhau) -->
+                        <line id="chordAB" x1="0" y1="0" x2="0" y2="0" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" style="display:none;"/>
+
+                        <!-- Giao điểm A, B -->
+                        <g id="groupAB" style="display:none;">
+                            <circle id="ptA" cx="0" cy="0" r="6.5" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+                            <text id="lblA" x="0" y="0" text-anchor="middle" font-size="16" font-weight="800" fill="#15803d">A</text>
+                            <circle id="ptB" cx="0" cy="0" r="6.5" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+                            <text id="lblB" x="0" y="0" text-anchor="middle" font-size="16" font-weight="800" fill="#15803d">B</text>
+                        </g>
+
+                        <!-- Tiếp điểm T (khi tiếp xúc ngoài / trong) -->
+                        <g id="groupT" style="display:none;">
+                            <circle id="ptT" cx="0" cy="0" r="7" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>
+                            <text id="lblT" x="0" y="0" text-anchor="middle" font-size="16" font-weight="800" fill="#b91c1c">T</text>
+                        </g>
+
+                        <!-- Tâm O (cố định) -->
+                        <circle id="ptO" cx="240" cy="210" r="7" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                        <text x="240" y="238" text-anchor="middle" font-size="17" font-weight="800" fill="#0369a1">O</text>
+
+                        <!-- Tâm O' (kéo thả được) -->
+                        <g id="drag-handle">
+                            <circle id="hitRing" cx="380" cy="210" r="22" fill="rgba(245, 158, 11, 0.12)" stroke="transparent"/>
+                            <circle id="ptO2" cx="380" cy="210" r="8.5" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+                            <text id="lblO2" x="380" y="238" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309">O'</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Panel phải: Bảng trạng thái + Thanh trượt + Nút chọn nhanh -->
+            <div class="side-panel">
+                <!-- Trạng thái thời gian thực -->
+                <div class="card status-card" id="statusCard">
+                    <div class="status-top">
+                        <span class="status-label">Vị trí tương đối</span>
+                        <span class="common-pts-badge" id="commonPtsBadge">2 điểm chung</span>
+                    </div>
+                    <div class="status-name" id="statusName">Hai đường tròn cắt nhau</div>
+                    <div class="formula-box" id="formulaBox">|R − r| &lt; d &lt; R + r</div>
+                    <div class="metrics-row">
+                        <div class="metric-chip">Hiệu |R − r|<strong id="valDiff">2.0 cm</strong></div>
+                        <div class="metric-chip">Khoảng cách d<strong id="valDist" style="color:#6d28d9;">7.0 cm</strong></div>
+                        <div class="metric-chip">Tổng R + r<strong id="valSum">8.0 cm</strong></div>
+                    </div>
+                    <div class="note-line" id="noteLine">
+                        💡 Đường nối tâm OO' là đường trung trực của dây chung AB.
+                    </div>
+                </div>
+
+                <!-- Thanh trượt điều chỉnh -->
+                <div class="card">
+                    <div class="slider-group">
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span>Bán kính R của (O)</span>
+                                <span class="slider-val val-R" id="txtR">5.0 cm</span>
+                            </div>
+                            <input type="range" id="slider-R" min="2" max="7" step="0.5" value="5">
+                        </div>
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span>Bán kính r của (O')</span>
+                                <span class="slider-val val-r" id="txtR2">3.0 cm</span>
+                            </div>
+                            <input type="range" id="slider-r" min="1" max="6" step="0.5" value="3">
+                        </div>
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span>Khoảng cách hai tâm d = OO'</span>
+                                <span class="slider-val val-d" id="txtD">7.0 cm</span>
+                            </div>
+                            <input type="range" id="slider-d" min="0" max="15" step="0.1" value="7">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Các nút chọn nhanh -->
+                <div class="card">
+                    <div class="presets-title">Chọn nhanh từng trường hợp</div>
+                    <div class="presets-grid">
+                        <button class="preset-btn active" data-preset="cut" onclick="applyPreset('cut')">Cắt nhau</button>
+                        <button class="preset-btn" data-preset="ext-tan" onclick="applyPreset('ext-tan')">Tiếp xúc ngoài</button>
+                        <button class="preset-btn" data-preset="int-tan" onclick="applyPreset('int-tan')">Tiếp xúc trong</button>
+                        <button class="preset-btn" data-preset="outside" onclick="applyPreset('outside')">Ngoài nhau</button>
+                        <button class="preset-btn" data-preset="inside" onclick="applyPreset('inside')">Đựng nhau</button>
+                        <button class="preset-btn" data-preset="concentric" onclick="applyPreset('concentric')">Đồng tâm</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: CÂU HỎI TRẮC NGHIỆM 5 CÂU -->
+        <section id="view-quiz" class="view">
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <div class="quiz-progress-pills" id="quizPills"></div>
+                    <div class="score-box" id="scoreBox">Điểm: 0 / 5</div>
+                </div>
+
+                <div class="quiz-body">
+                    <h2 class="q-text" id="qText"></h2>
+                    <div class="q-options" id="qOptions"></div>
+                    <div class="q-feedback" id="qFeedback"></div>
+                </div>
+
+                <div class="quiz-footer">
+                    <button class="btn-nav btn-prev" id="btnPrevQ" onclick="changeQuestion(-1)">← Câu trước</button>
+                    <button class="btn-nav btn-reset" onclick="resetQuiz()">↺ Làm lại</button>
+                    <button class="btn-nav btn-next" id="btnNextQ" onclick="changeQuestion(1)">Câu tiếp →</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // ==============================
+    // HẰNG SỐ & TRẠNG THÁI MÔ PHỎNG
+    // ==============================
+    const SCALE = 24; // 1 cm = 24 px
+    const OX = 240;   // Tọa độ X tâm O cố định
+    const OY = 210;   // Tọa độ Y tâm O cố định
+
+    let state = {
+        R: 5.0,
+        r: 3.0,
+        d: 7.0,
+        angle: 0, // góc hướng của O' so với O (radian)
+        sfx: true
+    };
+
+    const EPS = 0.08; // sai số làm tròn khi bắt dính điểm tiếp xúc
+
+    // Các phần tử SVG
+    const simSvg = document.getElementById("simSvg");
+    const circleO = document.getElementById("circleO");
+    const circleO2 = document.getElementById("circleO2");
+    const lineOO = document.getElementById("lineOO");
+    const labelDBg = document.getElementById("labelDBg");
+    const labelD = document.getElementById("labelD");
+    const chordAB = document.getElementById("chordAB");
+    const groupAB = document.getElementById("groupAB");
+    const ptA = document.getElementById("ptA");
+    const lblA = document.getElementById("lblA");
+    const ptB = document.getElementById("ptB");
+    const lblB = document.getElementById("lblB");
+    const groupT = document.getElementById("groupT");
+    const ptT = document.getElementById("ptT");
+    const lblT = document.getElementById("lblT");
+    const dragHandle = document.getElementById("drag-handle");
+    const hitRing = document.getElementById("hitRing");
+    const ptO2 = document.getElementById("ptO2");
+    const lblO2 = document.getElementById("lblO2");
+
+    // Các phần tử điều khiển
+    const sliderR = document.getElementById("slider-R");
+    const sliderR2 = document.getElementById("slider-r");
+    const sliderD = document.getElementById("slider-d");
+    const txtR = document.getElementById("txtR");
+    const txtR2 = document.getElementById("txtR2");
+    const txtD = document.getElementById("txtD");
+
+    // Trạng thái Web Audio API
+    let audioCtx = null;
+    function playChime(freq = 587.33, dur = 0.16) {
+        if (!state.sfx) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function toggleSfx() {
+        state.sfx = !state.sfx;
+        document.getElementById("btnSfx").textContent = state.sfx ? "🔔 Âm thanh" : "🔕 Tắt âm";
+    }
+
+    // Chuyển tab Mô phỏng / Trắc nghiệm
+    function switchTab(tab) {
+        document.getElementById("tab-sim").classList.toggle("active", tab === "sim");
+        document.getElementById("tab-quiz").classList.toggle("active", tab === "quiz");
+        document.getElementById("view-sim").classList.toggle("active", tab === "sim");
+        document.getElementById("view-quiz").classList.toggle("active", tab === "quiz");
+        playChime(tab === "sim" ? 523.25 : 659.25, 0.12);
+    }
+
+    // ==============================
+    // HÀM VẼ & CẬP NHẬT TRẠNG THÁI
+    // ==============================
+    function updateSimulation() {
+        const R = state.R;
+        const r = state.r;
+        const d = state.d;
+        const sum = R + r;
+        const diff = Math.abs(R - r);
+
+        const ux = Math.cos(state.angle);
+        const uy = Math.sin(state.angle);
+        const O2X = OX + d * SCALE * ux;
+        const O2Y = OY + d * SCALE * uy;
+
+        // Cập nhật hai đường tròn
+        circleO.setAttribute("r", R * SCALE);
+        circleO2.setAttribute("cx", O2X);
+        circleO2.setAttribute("cy", O2Y);
+        circleO2.setAttribute("r", r * SCALE);
+
+        // Cập nhật tâm O'
+        hitRing.setAttribute("cx", O2X);
+        hitRing.setAttribute("cy", O2Y);
+        ptO2.setAttribute("cx", O2X);
+        ptO2.setAttribute("cy", O2Y);
+        lblO2.setAttribute("x", O2X);
+        lblO2.setAttribute("y", O2Y + 28);
+
+        // Cập nhật đoạn nối tâm OO'
+        lineOO.setAttribute("x2", O2X);
+        lineOO.setAttribute("y2", O2Y);
+        const midX = (OX + O2X) / 2;
+        const midY = (OY + O2Y) / 2;
+        labelDBg.setAttribute("x", midX - 28);
+        labelDBg.setAttribute("y", midY - 30);
+        labelD.setAttribute("x", midX);
+        labelD.setAttribute("y", midY - 15);
+        labelD.textContent = `d = ${d.toFixed(1)}`;
+        labelDBg.style.display = d < 0.3 ? "none" : "block";
+        labelD.style.display = d < 0.3 ? "none" : "block";
+
+        // Cập nhật nhãn số liệu
+        txtR.textContent = `${R.toFixed(1)} cm`;
+        txtR2.textContent = `${r.toFixed(1)} cm`;
+        txtD.textContent = `${d.toFixed(1)} cm`;
+        sliderD.value = d.toFixed(1);
+
+        document.getElementById("valDiff").textContent = `${diff.toFixed(1)} cm`;
+        document.getElementById("valDist").textContent = `${d.toFixed(1)} cm`;
+        document.getElementById("valSum").textContent = `${sum.toFixed(1)} cm`;
+
+        // Ẩn mặc định giao điểm / tiếp điểm
+        chordAB.style.display = "none";
+        groupAB.style.display = "none";
+        groupT.style.display = "none";
+
+        let statusName = "";
+        let commonPts = "";
+        let formula = "";
+        let note = "";
+        let borderColor = "#0284c7";
+        let activePreset = "";
+
+        if (d < 0.05) {
+            statusName = "Hai đường tròn đồng tâm";
+            commonPts = "0 điểm chung";
+            formula = "d = 0 (trùng tâm O ≡ O')";
+            note = "💡 Hai đường tròn có cùng tâm O ≡ O' và không giao nhau (trừ khi R = r).";
+            borderColor = "#64748b";
+            activePreset = "concentric";
+        } else if (Math.abs(d - sum) <= EPS) {
+            statusName = "Tiếp xúc ngoài";
+            commonPts = "1 điểm chung";
+            formula = "d = R + r";
+            note = "💡 Tiếp điểm T nằm trên đoạn nối tâm OO' (giữa O và O').";
+            borderColor = "#dc2626";
+            activePreset = "ext-tan";
+
+            const TX = OX + R * SCALE * ux;
+            const TY = OY + R * SCALE * uy;
+            groupT.style.display = "block";
+            ptT.setAttribute("cx", TX);
+            ptT.setAttribute("cy", TY);
+            lblT.setAttribute("x", TX - uy * 18);
+            lblT.setAttribute("y", TY + ux * 18 - 6);
+        } else if (d > sum + EPS) {
+            statusName = "Hai đường tròn ngoài nhau";
+            commonPts = "0 điểm chung";
+            formula = "d > R + r";
+            note = "💡 Hai đường tròn nằm hoàn toàn bên ngoài nhau, không có điểm chung.";
+            borderColor = "#0284c7";
+            activePreset = "outside";
+        } else if (Math.abs(d - diff) <= EPS) {
+            statusName = "Tiếp xúc trong";
+            commonPts = "1 điểm chung";
+            formula = "d = |R − r|";
+            note = "💡 Tiếp điểm T nằm trên tia nối tâm (cùng phía với tâm đường tròn nhỏ).";
+            borderColor = "#ea580c";
+            activePreset = "int-tan";
+
+            // Tính vị trí tiếp điểm T ở phía ngoài tâm của đường tròn nhỏ
+            const sign = R >= r ? 1 : -1;
+            const TX = OX + sign * R * SCALE * ux;
+            const TY = OY + sign * R * SCALE * uy;
+            groupT.style.display = "block";
+            ptT.setAttribute("cx", TX);
+            ptT.setAttribute("cy", TY);
+            lblT.setAttribute("x", TX + ux * 18);
+            lblT.setAttribute("y", TY + uy * 18 + 5);
+        } else if (d < diff - EPS) {
+            statusName = "Hai đường tròn đựng nhau";
+            commonPts = "0 điểm chung";
+            formula = "0 < d < |R − r|";
+            note = "💡 Đường tròn bán kính nhỏ nằm hoàn toàn bên trong đường tròn lớn.";
+            borderColor = "#7c3aed";
+            activePreset = "inside";
+        } else {
+            statusName = "Hai đường tròn cắt nhau";
+            commonPts = "2 điểm chung";
+            formula = "|R − r| < d < R + r";
+            note = "💡 Đường nối tâm OO' là đường trung trực của dây chung AB.";
+            borderColor = "#16a34a";
+            activePreset = "cut";
+
+            // Tính tọa độ 2 giao điểm A, B
+            const a = (R * R - r * r + d * d) / (2 * d);
+            const hSq = Math.max(0, R * R - a * a);
+            const h = Math.sqrt(hSq);
+
+            const px = OX + a * SCALE * ux;
+            const py = OY + a * SCALE * uy;
+            const ax = px - h * SCALE * uy;
+            const ay = py + h * SCALE * ux;
+            const bx = px + h * SCALE * uy;
+            const by = py - h * SCALE * ux;
+
+            chordAB.style.display = "block";
+            chordAB.setAttribute("x1", ax);
+            chordAB.setAttribute("y1", ay);
+            chordAB.setAttribute("x2", bx);
+            chordAB.setAttribute("y2", by);
+
+            groupAB.style.display = "block";
+            ptA.setAttribute("cx", ax);
+            ptA.setAttribute("cy", ay);
+            lblA.setAttribute("x", ax);
+            lblA.setAttribute("y", ay - 14);
+
+            ptB.setAttribute("cx", bx);
+            ptB.setAttribute("cy", by);
+            lblB.setAttribute("x", bx);
+            lblB.setAttribute("y", by + 24);
+        }
+
+        document.getElementById("statusCard").style.borderLeftColor = borderColor;
+        document.getElementById("statusName").textContent = statusName;
+        document.getElementById("commonPtsBadge").textContent = commonPts;
+        document.getElementById("formulaBox").textContent = formula;
+        document.getElementById("noteLine").textContent = note;
+
+        document.querySelectorAll(".preset-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.preset === activePreset);
+        });
+    }
+
+    // Áp dụng nút chọn nhanh
+    function applyPreset(type) {
+        state.angle = 0;
+        const R = state.R;
+        const r = state.r;
+        const sum = R + r;
+        const diff = Math.abs(R - r);
+
+        if (type === "concentric") {
+            state.d = 0;
+        } else if (type === "inside") {
+            state.d = diff > 0.4 ? Math.max(0.5, diff * 0.45) : 0;
+        } else if (type === "int-tan") {
+            state.d = diff;
+        } else if (type === "cut") {
+            state.d = (diff + sum) / 2;
+        } else if (type === "ext-tan") {
+            state.d = sum;
+        } else if (type === "outside") {
+            state.d = Math.min(15, sum + 2.2);
+        }
+        playChime(587.33, 0.12);
+        updateSimulation();
+    }
+
+    // Sự kiện thanh trượt
+    sliderR.addEventListener("input", () => {
+        state.R = parseFloat(sliderR.value);
+        updateSimulation();
+    });
+
+    sliderR2.addEventListener("input", () => {
+        state.r = parseFloat(sliderR2.value);
+        updateSimulation();
+    });
+
+    sliderD.addEventListener("input", () => {
+        state.d = parseFloat(sliderD.value);
+        updateSimulation();
+    });
+
+    // Kéo thả trực tiếp tâm O' (hỗ trợ cả chuột & cảm ứng via Pointer Events)
+    let isDragging = false;
+
+    function getSvgPoint(evt) {
+        const pt = simSvg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const ctm = simSvg.getScreenCTM();
+        return pt.matrixTransform(ctm.inverse());
+    }
+
+    function onDragMove(evt) {
+        if (!isDragging) return;
+        const p = getSvgPoint(evt);
+        const dx = (p.x - OX) / SCALE;
+        const dy = (p.y - OY) / SCALE;
+        let newD = Math.hypot(dx, dy);
+
+        // Giới hạn phạm vi và bắt dính nhẹ vào các mốc quan trọng (R+r, |R-r|, 0)
+        newD = Math.max(0, Math.min(15, newD));
+        const sum = state.R + state.r;
+        const diff = Math.abs(state.R - state.r);
+
+        if (Math.abs(newD - 0) < 0.18) newD = 0;
+        else if (Math.abs(newD - sum) < 0.2) newD = sum;
+        else if (Math.abs(newD - diff) < 0.2) newD = diff;
+
+        state.d = newD;
+        if (newD > 0.05) {
+            state.angle = Math.atan2(dy, dx);
+        }
+        updateSimulation();
+    }
+
+    dragHandle.addEventListener("pointerdown", (evt) => {
+        isDragging = true;
+        dragHandle.classList.add("dragging");
+        dragHandle.setPointerCapture(evt.pointerId);
+        evt.preventDefault();
+    });
+
+    dragHandle.addEventListener("pointermove", onDragMove);
+
+    dragHandle.addEventListener("pointerup", (evt) => {
+        isDragging = false;
+        dragHandle.classList.remove("dragging");
+        if (dragHandle.hasPointerCapture(evt.pointerId)) {
+            dragHandle.releasePointerCapture(evt.pointerId);
+        }
+    });
+
+    dragHandle.addEventListener("pointercancel", () => {
+        isDragging = false;
+        dragHandle.classList.remove("dragging");
+    });
+
+    // ==============================
+    // HỆ THỐNG TRẮC NGHIỆM 5 CÂU
+    // ==============================
+    const QUIZ_DATA = [
+        {
+            q: "Câu 1: Cho hai đường tròn (O; 7 cm) và (O'; 3 cm) có khoảng cách hai tâm OO' = 10 cm. Vị trí tương đối của hai đường tròn là:",
+            options: ["Cắt nhau", "Tiếp xúc ngoài", "Tiếp xúc trong", "Ngoài nhau"],
+            correct: 1,
+            explain: "Ta có R + r = 7 + 3 = 10 cm. Vì d = OO' = 10 = R + r nên hai đường tròn tiếp xúc ngoài (1 điểm chung)."
+        },
+        {
+            q: "Câu 2: Nếu hai đường tròn (O; 6 cm) và (O'; 2 cm) cắt nhau thì khoảng cách hai tâm d = OO' thỏa mãn hệ thức nào?",
+            options: ["d = 4 cm", "d = 8 cm", "4 cm < d < 8 cm", "d > 8 cm"],
+            correct: 2,
+            explain: "Hai đường tròn cắt nhau khi R − r < d < R + r, tức là 6 − 2 < d < 6 + 2 hay 4 cm < d < 8 cm."
+        },
+        {
+            q: "Câu 3: Khi hai đường tròn (O; R) và (O'; r) tiếp xúc trong (R > r), số điểm chung và hệ thức đúng là:",
+            options: ["0 điểm chung; d < R − r", "1 điểm chung; d = R + r", "1 điểm chung; d = R − r", "2 điểm chung; d = R − r"],
+            correct: 2,
+            explain: "Hai đường tròn tiếp xúc trong có đúng 1 điểm chung (tiếp điểm) và khoảng cách hai tâm d = R − r."
+        },
+        {
+            q: "Câu 4: Hai đường tròn (O) và (O') cắt nhau tại hai điểm A và B. Khẳng định nào sau đây là ĐÚNG?",
+            options: [
+                "AB là đường trung trực của OO'",
+                "OO' là đường trung trực của dây chung AB",
+                "OO' song song với AB",
+                "O và O' nằm trên đoạn thẳng AB"
+            ],
+            correct: 1,
+            explain: "Vì OA = OB (= R) và O'A = O'B (= r) nên đường nối tâm OO' luôn là đường trung trực của dây chung AB."
+        },
+        {
+            q: "Câu 5: Hai bánh răng tròn có bán kính R = 12 cm và r = 8 cm ăn khớp ngoài (tiếp xúc ngoài) với nhau. Khoảng cách giữa hai trục quay là:",
+            options: ["4 cm", "10 cm", "20 cm", "24 cm"],
+            correct: 2,
+            explain: "Hai bánh răng tiếp xúc ngoài nên khoảng cách giữa hai tâm bằng tổng hai bán kính: OO' = R + r = 12 + 8 = 20 cm."
+        }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let qIndex = 0;
+    let userAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function renderQuiz() {
+        const pillsWrap = document.getElementById("quizPills");
+        pillsWrap.innerHTML = "";
+        let score = 0;
+
+        QUIZ_DATA.forEach((item, i) => {
+            const pill = document.createElement("button");
+            pill.className = "q-pill";
+            pill.textContent = i + 1;
+            if (i === qIndex) pill.classList.add("current");
+            if (userAnswers[i] !== null) {
+                if (userAnswers[i] === item.correct) {
+                    pill.classList.add("done-ok");
+                    score++;
+                } else {
+                    pill.classList.add("done-err");
+                }
+            }
+            pill.onclick = () => {
+                qIndex = i;
+                renderQuiz();
+            };
+            pillsWrap.appendChild(pill);
+        });
+
+        document.getElementById("scoreBox").textContent = `Điểm: ${score} / ${QUIZ_DATA.length}`;
+
+        const curr = QUIZ_DATA[qIndex];
+        document.getElementById("qText").textContent = curr.q;
+        const optWrap = document.getElementById("qOptions");
+        optWrap.innerHTML = "";
+
+        const fb = document.getElementById("qFeedback");
+        fb.className = "q-feedback";
+        fb.textContent = "";
+
+        curr.options.forEach((optText, i) => {
+            const btn = document.createElement("button");
+            btn.className = "q-opt";
+            btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${optText}</span>`;
+
+            if (userAnswers[qIndex] !== null) {
+                btn.disabled = true;
+                if (i === curr.correct) btn.classList.add("correct");
+                else if (i === userAnswers[qIndex]) btn.classList.add("wrong");
+            }
+
+            btn.onclick = () => selectAnswer(i);
+            optWrap.appendChild(btn);
+        });
+
+        if (userAnswers[qIndex] !== null) {
+            const isOk = userAnswers[qIndex] === curr.correct;
+            fb.className = isOk ? "q-feedback ok" : "q-feedback err";
+            fb.textContent = (isOk ? "🎉 Chính xác! " : "❌ Chưa đúng! ") + curr.explain;
+        }
+
+        document.getElementById("btnPrevQ").disabled = qIndex === 0;
+        const nextBtn = document.getElementById("btnNextQ");
+        if (qIndex === QUIZ_DATA.length - 1) {
+            nextBtn.textContent = "Về mô phỏng →";
+        } else {
+            nextBtn.textContent = "Câu tiếp →";
+        }
+    }
+
+    function selectAnswer(choiceIdx) {
+        if (userAnswers[qIndex] !== null) return;
+        userAnswers[qIndex] = choiceIdx;
+        const isOk = choiceIdx === QUIZ_DATA[qIndex].correct;
+        if (isOk) {
+            playChime(783.99, 0.22);
+            setTimeout(() => playChime(1046.5, 0.25), 130);
+        } else {
+            playChime(246.94, 0.28);
+        }
+        renderQuiz();
+    }
+
+    function changeQuestion(step) {
+        if (step === 1 && qIndex === QUIZ_DATA.length - 1) {
+            switchTab("sim");
+            return;
+        }
+        qIndex = Math.max(0, Math.min(QUIZ_DATA.length - 1, qIndex + step));
+        renderQuiz();
+    }
+
+    function resetQuiz() {
+        userAnswers = new Array(QUIZ_DATA.length).fill(null);
+        qIndex = 0;
+        playChime(523.25, 0.14);
+        renderQuiz();
+    }
+
+    // Khởi chạy ban đầu
+    window.onload = () => {
+        updateSimulation();
+        renderQuiz();
+    };
+</script>
+</body>
+</html>
