@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vị trí tương đối của hai đường tròn • Học liệu số Toán 9</title>
+  <style>
+    :root {
+      --bg-app: #e0f2fe;
+      --bg-grad-1: #f8fafc;
+      --bg-grad-2: #dbeafe;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --blue: #2563eb;
+      --orange: #ea580c;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #dc2626;
+      --purple: #7c3aed;
+      --teal: #0f766e;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(30, 41, 59, 0.14);
+      --font: 'Roboto', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+    }
+
+    /* Sân khấu chính full viewport, giữ tỷ lệ 16:9 không viền đen */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(234, 88, 12, 0.08) 0%, transparent 42%),
+        linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+    }
+
+    #mainCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(30, 41, 59, 0.1);
+      cursor: pointer;
+    }
+
+    .viewport:fullscreen #mainCanvas {
+      border-radius: 0;
+      box-shadow: none;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+    }
+
+    /* Thanh điều khiển nổi trên & dưới (tự động ẩn khi phát hoặc xuất WebM) */
+    .overlay-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+      border-radius: 999px;
+      padding: 6px 10px;
+      max-width: calc(100vw - 20px);
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+    }
+
+    .top-bar {
+      top: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-bar::-webkit-scrollbar { display: none; }
+
+    .bottom-bar {
+      bottom: 12px;
+      width: min(920px, calc(100vw - 20px));
+      border-radius: 18px;
+      padding: 8px 14px;
+      gap: 10px;
+    }
+
+    .ui-hidden .overlay-bar {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .ui-hidden .top-bar { transform: translate(-50%, -18px); }
+    .ui-hidden .bottom-bar { transform: translate(-50%, 18px); }
+    .ui-hidden { cursor: none; }
+
+    /* Nhóm nút cảnh 1-7 */
+    .scene-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 6px;
+      border-right: 1px solid rgba(30, 41, 59, 0.12);
+    }
+
+    .pill-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(30, 41, 59, 0.16);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .pill-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      transform: translateY(-1px);
+    }
+    .pill-btn.active {
+      background: var(--blue);
+      border-color: var(--ink);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .tool-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(30, 41, 59, 0.16);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .tool-btn:hover {
+      background: #f1f5f9;
+      border-color: var(--ink);
+    }
+    .tool-btn.active {
+      background: #dbeafe;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .tool-btn.accent-orange {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+    }
+    .tool-btn.accent-orange:hover { background: #ffedd5; border-color: var(--orange); }
+    .tool-btn.accent-purple {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+      color: #6d28d9;
+    }
+    .tool-btn.accent-purple:hover { background: #ede9fe; border-color: var(--purple); }
+    .tool-btn.accent-red {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .tool-btn.accent-red:hover { background: #fee2e2; border-color: var(--crimson); }
+
+    /* Nút Play/Pause dưới cùng */
+    .play-btn {
+      height: 36px;
+      min-width: 82px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+    .play-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(30, 41, 59, 0.16);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: #f1f5f9; border-color: var(--ink); }
+
+    /* Thanh tua timeline có vạch chia cảnh */
+    .timeline-wrap {
+      position: relative;
+      flex: 1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      min-width: 120px;
+    }
+    .timeline-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .tick-mark {
+      position: absolute;
+      top: 5px;
+      width: 2px;
+      height: 12px;
+      background: rgba(30, 41, 59, 0.35);
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.16);
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    }
+
+    .time-text {
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      min-width: 82px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .speed-select {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(30, 41, 59, 0.16);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    /* Pill tiến trình xuất WebM nằm góc ngoài canvas */
+    .rec-pill {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rec-pill.show { display: flex; }
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .rec-stop-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 rgba(30, 41, 59, 0.22), 0 24px 60px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-card.compact { max-width: 560px; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: #fff;
+      border-bottom: 2px solid rgba(30, 41, 59, 0.12);
+      border-radius: 17px 17px 0 0;
+    }
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body { padding: 18px 20px; }
+
+    /* Sandbox Layout */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
+    #sandboxCanvas {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      cursor: grab;
+      touch-action: none;
+      display: block;
+    }
+    #sandboxCanvas:active { cursor: grabbing; }
+
+    .sb-panel {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sb-status {
+      background: #f0f9ff;
+      border: 2px solid var(--blue);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .sb-status-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .sb-status-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .sb-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sb-slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .snap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .snap-btn {
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .snap-btn:hover { background: #dbeafe; border-color: var(--blue); }
+
+    .sb-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+      background: #f0fdfa;
+      border: 1.5px solid var(--teal);
+      border-radius: 10px;
+      color: var(--teal);
+    }
+
+    /* Quiz Layout */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .quiz-item {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .quiz-q {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .quiz-opts { grid-template-columns: 1fr; }
+    }
+    .quiz-opt {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(30,41,59,0.22);
+      background: #f8fafc;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .quiz-opt.correct { background: #d1fae5; border-color: var(--emerald); color: #065f46; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: var(--crimson); color: #991b1b; }
+    .quiz-exp {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .quiz-exp.show { display: block; background: #fefce8; border: 1px solid #facc15; color: #713f12; }
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px solid rgba(30,41,59,0.12);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* Export modal helper */
+    .export-info {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .export-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport" id="viewport">
+    <!-- Canvas 16:9 chính (độ phân giải logic cố định 1280×720 cho xuất WebM chuẩn xác) -->
+    <canvas id="mainCanvas" width="1280" height="720" aria-label="Video hoạt hình Vị trí tương đối của hai đường tròn"></canvas>
+
+    <!-- Thanh công cụ phía trên -->
+    <nav class="overlay-bar top-bar" id="topBar" aria-label="Chọn cảnh và công cụ">
+      <div class="scene-pills" id="scenePills"></div>
+      <button type="button" class="tool-btn accent-orange" id="btnOpenSandbox" title="Mở phòng mô phỏng kéo thả">Mô phỏng kéo thả</button>
+      <button type="button" class="tool-btn accent-purple" id="btnOpenQuiz" title="Làm trắc nghiệm nhanh 4 câu">Trắc nghiệm (4 câu)</button>
+      <button type="button" class="tool-btn active" id="btnToggleTTS" title="Bật/tắt giọng đọc tiếng Việt">Giọng đọc</button>
+      <button type="button" class="tool-btn active" id="btnToggleAudio" title="Bật/tắt nhạc nền và hiệu ứng">Âm thanh</button>
+      <button type="button" class="tool-btn" id="btnDownloadScript" title="Tải kịch bản lời giảng .txt">Kịch bản (.txt)</button>
+      <button type="button" class="tool-btn accent-red" id="btnOpenExport" title="Xuất video WebM 1280×720">Xuất WebM</button>
+      <button type="button" class="tool-btn" id="btnFullscreen" title="Toàn màn hình (F)">Toàn màn hình</button>
+    </nav>
+
+    <!-- Thanh điều khiển phát phía dưới -->
+    <footer class="overlay-bar bottom-bar" id="bottomBar" aria-label="Điều khiển phát video">
+      <button type="button" class="play-btn" id="btnPlayPause" title="Phát / Tạm dừng (Space)">▶ Phát</button>
+      <button type="button" class="icon-btn" id="btnRestart" title="Phát lại từ đầu">↺</button>
+      <div class="timeline-wrap">
+        <div class="timeline-ticks" id="timelineTicks"></div>
+        <input type="range" id="scrubber" class="scrubber" min="0" max="216" step="0.05" value="0" aria-label="Thanh tua thời gian">
+      </div>
+      <span class="time-text" id="timeDisplay">00:00 / 03:36</span>
+      <select id="speedSelect" class="speed-select" aria-label="Tốc độ phát">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+      </select>
+    </footer>
+
+    <!-- Pill tiến trình ghi hình WebM -->
+    <div class="rec-pill" id="recPill">
+      <span class="rec-dot"></span>
+      <span id="recStatus">Đang xuất WebM: 0%</span>
+      <button type="button" class="rec-stop-btn" id="btnStopExport">Dừng & Lưu ngay</button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Phòng mô phỏng kéo thả -->
+  <div class="modal-backdrop" id="sandboxModal" role="dialog" aria-modal="true" aria-labelledby="sandboxTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="sandboxTitle">Phòng mô phỏng tương tác • Kéo thả tâm O'</h2>
+        <button type="button" class="modal-close" data-close="sandboxModal" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="sandbox-grid">
+          <canvas id="sandboxCanvas" width="760" height="475"></canvas>
+          <div class="sb-panel">
+            <div class="sb-status" id="sbStatusBox">
+              <div class="sb-status-title" id="sbCaseName">Cắt nhau</div>
+              <div class="sb-status-line" id="sbDetails"></div>
+            </div>
+            <div class="sb-slider-row">
+              <label><span>Bán kính R (xanh)</span><span id="sbRVal">4.0 cm</span></label>
+              <input type="range" id="sbR" min="2" max="8" step="0.1" value="4">
+            </div>
+            <div class="sb-slider-row">
+              <label><span>Bán kính R' (cam)</span><span id="sbR2Val">2.0 cm</span></label>
+              <input type="range" id="sbR2" min="1" max="6" step="0.1" value="2">
+            </div>
+            <div class="sb-slider-row">
+              <label><span>Khoảng cách OO'</span><span id="sbDVal">5.0 cm</span></label>
+              <input type="range" id="sbD" min="0" max="16" step="0.1" value="5">
+            </div>
+            <div class="snap-grid">
+              <button type="button" class="snap-btn" data-snap="outside">Ngoài nhau</button>
+              <button type="button" class="snap-btn" data-snap="ext">Tiếp xúc ngoài</button>
+              <button type="button" class="snap-btn" data-snap="intersect">Cắt nhau</button>
+              <button type="button" class="snap-btn" data-snap="int">Tiếp xúc trong</button>
+              <button type="button" class="snap-btn" data-snap="inside">Đựng nhau</button>
+              <button type="button" class="snap-btn" data-snap="concentric">Đồng tâm</button>
+            </div>
+            <label class="sb-toggle">
+              <input type="checkbox" id="sbTangents">
+              <span>Hiển thị tiếp tuyến chung (mở rộng)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Trắc nghiệm nhanh (4 câu) -->
+  <div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal-card compact" style="max-width:740px;">
+      <div class="modal-header">
+        <h2 id="quizTitle">Trắc nghiệm nhanh • 4 câu</h2>
+        <button type="button" class="modal-close" data-close="quizModal" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="quiz-list" id="quizList"></div>
+        <div class="quiz-footer">
+          <span id="quizScore">Điểm: 0 / 4</span>
+          <button type="button" class="tool-btn accent-orange" id="btnResetQuiz">Làm lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Xác nhận xuất WebM -->
+  <div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <h2 id="exportTitle">Xuất video WebM (1280×720 • 30fps)</h2>
+        <button type="button" class="modal-close" data-close="exportModal" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="export-info">
+          Video sẽ được ghi trực tiếp từ Canvas ở độ phân giải <strong>1280×720 (30fps)</strong>, bao gồm trọn vẹn hình ảnh hoạt hình, phụ đề tiếng Việt và nhạc nền/hiệu ứng âm thanh Web Audio.
+          <br><br>
+          <em>Lưu ý kỹ thuật:</em> Trình duyệt không cho phép <code>MediaRecorder</code> thu trực tiếp giọng đọc <code>SpeechSynthesis</code>. Bạn có thể tải kèm file kịch bản <strong>(.txt)</strong> có mốc thời gian để lồng tiếng phòng thu (Vbee/TTS) nếu muốn.
+        </p>
+        <div class="export-actions">
+          <button type="button" class="tool-btn" id="btnExportDownloadScript">Tải kịch bản (.txt)</button>
+          <button type="button" class="tool-btn" data-close="exportModal">Hủy</button>
+          <button type="button" class="play-btn" id="btnStartExport" style="background:var(--crimson);">● Bắt đầu xuất WebM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. CẤU HÌNH CHUNG & DỮ LIỆU KỊCH BẢN (216 giây • 7 cảnh)
+      // ============================================================
+      const W = 1280, H = 720;
+      const DURATION = 216;
+      const COLORS = {
+        ink: '#1e293b',
+        muted: '#475569',
+        blue: '#2563eb',
+        blueFill: 'rgba(37, 99, 235, 0.12)',
+        orange: '#ea580c',
+        orangeFill: 'rgba(234, 88, 12, 0.12)',
+        emerald: '#10b981',
+        amber: '#f59e0b',
+        crimson: '#dc2626',
+        purple: '#7c3aed',
+        teal: '#0f766e',
+        paper: '#f8fafc',
+        sky: '#e0f2fe',
+        white: '#ffffff',
+        warmHi: '#fef9c3'
+      };
+      const FONT_FAMILY = "'Roboto', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif";
+
+      const SCENES = [
+        { id: 0, label: 'Mở đầu', start: 0, end: 26 },
+        { id: 1, label: 'Khám phá', start: 26, end: 68 },
+        { id: 2, label: 'Đường nối tâm', start: 68, end: 98 },
+        { id: 3, label: 'Bảng tổng hợp', start: 98, end: 120 },
+        { id: 4, label: 'Bài 1', start: 120, end: 154 },
+        { id: 5, label: 'Bài 2 (Pythagore)', start: 154, end: 192 },
+        { id: 6, label: 'Bài 3 (Thực tế)', start: 192, end: 216 }
+      ];
+
+      // Phụ đề hiển thị (sub) & lời đọc TTS tự nhiên như giáo viên (say)
+      const NARRATION = [
+        // Cảnh 1 (0–26s)
+        { start: 0, end: 7, sub: 'Chào mừng các em đến với bài học: Vị trí tương đối của hai đường tròn.', say: 'Chào mừng các em đến với bài học Vị trí tương đối của hai đường tròn, thuộc chương năm môn Toán chín.' },
+        { start: 7, end: 12, sub: 'Hai bánh xe đạp: ở ngoài nhau, không có điểm chung.', say: 'Trong thực tế, hai bánh xe đạp ở ngoài nhau và không có điểm chung nào.' },
+        { start: 12, end: 17, sub: 'Hai bánh răng ăn khớp: tiếp xúc ngoài, có 1 điểm chung.', say: 'Hai bánh răng ăn khớp nhau là hình ảnh của hai đường tròn tiếp xúc ngoài, có một điểm chung.' },
+        { start: 17, end: 21.5, sub: 'Hai vòng tròn giao nhau: cắt nhau tại 2 điểm chung.', say: 'Hai vòng tròn giao nhau giống biểu tượng Ô-lim-pic sẽ cắt nhau tại hai điểm chung.' },
+        { start: 21.5, end: 26, sub: 'Bia bắn cung hoặc gợn sóng: đồng tâm, không có điểm chung.', say: 'Còn bia bắn cung hay gợn sóng mặt nước là hai đường tròn đồng tâm, không có điểm chung.' },
+
+        // Cảnh 2 (26–68s)
+        { start: 26, end: 33, sub: "Cố định (O; R = 4), cho (O'; R' = 2) di chuyển theo OO'.", say: 'Ta cố định đường tròn tâm Ô bán kính lớn bằng bốn, và cho đường tròn tâm Ô phẩy bán kính nhỏ bằng hai di chuyển trên đoạn nối tâm Ô Ô phẩy.' },
+        { start: 33, end: 39, sub: "Ở ngoài nhau: OO' > R + R' (0 điểm chung).", say: 'Khi Ô Ô phẩy lớn hơn tổng hai bán kính, hai đường tròn ở ngoài nhau và không có điểm chung.' },
+        { start: 39, end: 45, sub: "Tiếp xúc ngoài: OO' = R + R' (1 điểm chung — tiếp điểm).", say: 'Khi Ô Ô phẩy bằng đúng tổng hai bán kính, hai đường tròn tiếp xúc ngoài tại một tiếp điểm.' },
+        { start: 45, end: 52, sub: "Cắt nhau: R − R' < OO' < R + R' (2 điểm chung — giao điểm).", say: 'Khi Ô Ô phẩy nằm giữa hiệu và tổng hai bán kính, hai đường tròn cắt nhau tại hai giao điểm.' },
+        { start: 52, end: 58, sub: "Tiếp xúc trong: OO' = R − R' (1 điểm chung — tiếp điểm).", say: 'Khi Ô Ô phẩy bằng hiệu hai bán kính, hai đường tròn tiếp xúc trong tại một tiếp điểm.' },
+        { start: 58, end: 63, sub: "(O) đựng (O'): OO' < R − R' (0 điểm chung).", say: 'Khi Ô Ô phẩy nhỏ hơn hiệu hai bán kính, đường tròn lớn đựng đường tròn nhỏ và không có điểm chung.' },
+        { start: 63, end: 68, sub: "Đặc biệt: Đồng tâm khi OO' = 0 và R > R' (0 điểm chung).", say: 'Trường hợp đặc biệt khi Ô Ô phẩy bằng không và hai bán kính khác nhau, ta có hai đường tròn đồng tâm.' },
+
+        // Cảnh 3 (68–98s)
+        { start: 68, end: 76, sub: "Đường thẳng OO' là trục đối xứng của hình tạo bởi hai đường tròn.", say: 'Tính chất thứ nhất: đường thẳng Ô Ô phẩy luôn là trục đối xứng của hình tạo bởi hai đường tròn.' },
+        { start: 76, end: 83, sub: "Khi tiếp xúc, tiếp điểm luôn nằm trên đường nối tâm OO'.", say: 'Tính chất thứ hai: khi hai đường tròn tiếp xúc ngoài hoặc trong, tiếp điểm luôn nằm trên đường nối tâm Ô Ô phẩy.' },
+        { start: 83, end: 91, sub: "Khi cắt nhau tại A, B: OO' là đường trung trực của dây chung AB.", say: 'Tính chất thứ ba: khi hai đường tròn cắt nhau tại A và B, đường nối tâm Ô Ô phẩy là đường trung trực của dây chung A B, tức là vuông góc tại trung điểm Hát.' },
+        { start: 91, end: 98, sub: 'Mở rộng — Số tiếp tuyến chung: 4, 3, 2, 1 và 0 tùy vị trí.', say: 'Mở rộng thêm về số tiếp tuyến chung: ngoài nhau có bốn, tiếp xúc ngoài có ba, cắt nhau có hai, tiếp xúc trong có một và đựng nhau hoặc đồng tâm có không tiếp tuyến chung.' },
+
+        // Cảnh 4 (98–120s)
+        { start: 98, end: 103, sub: 'Các em cùng quan sát bảng tổng hợp để ghi bài thật gọn.', say: 'Các em cùng quan sát bảng tổng hợp để ghi nhớ và chép bài thật gọn nhé.' },
+        { start: 103, end: 107, sub: "Không giao nhau (0 điểm chung): OO' > R+R' hoặc OO' < R−R'.", say: 'Nhóm không giao nhau có không điểm chung, gồm ở ngoài nhau và đường tròn lớn đựng đường tròn nhỏ.' },
+        { start: 107, end: 112, sub: "Tiếp xúc nhau (1 điểm chung): OO' = R+R' hoặc OO' = R−R'.", say: 'Nhóm tiếp xúc nhau có một điểm chung, gồm tiếp xúc ngoài và tiếp xúc trong.' },
+        { start: 112, end: 120, sub: "Cắt nhau (2 điểm chung): R−R' < OO' < R+R'. Lưu ý đồng tâm OO'=0.", say: 'Nhóm cắt nhau có hai điểm chung khi Ô Ô phẩy nằm giữa hiệu và tổng hai bán kính. Chú ý trường hợp đặc biệt hai đường tròn đồng tâm có Ô Ô phẩy bằng không.' },
+
+        // Cảnh 5 (120–154s)
+        { start: 120, end: 126, sub: "Bài 1: Xác định vị trí tương đối dựa vào R, R' và OO'.", say: 'Chúng ta sang bài tập một: xác định vị trí tương đối và số điểm chung của hai đường tròn.' },
+        { start: 126, end: 134, sub: "Câu a: 2 < 6 < 8 ⇒ R−R' < OO' < R+R' ⇒ Cắt nhau (2 điểm chung).", say: 'Ở câu a, ta có hiệu bằng hai, tổng bằng tám. Vì Ô Ô phẩy bằng sáu nằm giữa hai và tám nên hai đường tròn cắt nhau, có hai điểm chung.' },
+        { start: 134, end: 145, sub: "Câu b: Đổi 30 mm = 3 cm! OO' = 1 = 4 − 3 ⇒ Tiếp xúc trong (1 điểm chung).", say: 'Ở câu b, các em cẩn thận đơn vị nhé! Đổi ba mươi mi-li-mét bằng ba xen-ti-mét. Khi đó Ô Ô phẩy bằng một, đúng bằng bốn trừ ba, nên hai đường tròn tiếp xúc trong và có một điểm chung.' },
+        { start: 145, end: 154, sub: "Câu c: 10 > 7 + 2 = 9 ⇒ OO' > R+R' ⇒ Ở ngoài nhau (0 điểm chung).", say: 'Ở câu c, tổng hai bán kính bằng chín. Vì Ô Ô phẩy bằng mười lớn hơn chín nên hai đường tròn ở ngoài nhau, không có điểm chung.' },
+
+        // Cảnh 6 (154–192s)
+        { start: 154, end: 162, sub: "Bài 2: (O; 5 cm), (O'; 5 cm) cắt nhau tại A, B, OO' = 6 cm. Tính AB.", say: 'Bài tập hai: cho hai đường tròn cùng bán kính năm xen-ti-mét cắt nhau tại A và B, biết khoảng cách Ô Ô phẩy bằng sáu xen-ti-mét. Tính độ dài dây chung A B.' },
+        { start: 162, end: 169, sub: 'Gợi ý suy luận ngược: Muốn tính AB → tìm AH → xét △OHA vuông tại H.', say: 'Ta suy luận ngược: muốn tính cả đoạn A B thì tìm nửa đoạn A Hát, dựa vào tam giác vuông Ô Hát A và định lý Pi-ta-go.' },
+        { start: 169, end: 177, sub: "Gọi H = OO' ∩ AB. Do OO' ⊥ AB tại H nên HA = HB và OH = OO'/2 = 3 cm.", say: 'Gọi Hát là giao điểm của Ô Ô phẩy và A B. Do Ô Ô phẩy là đường trung trực của A B nên vuông góc tại trung điểm Hát, suy ra Ô Hát bằng nửa Ô Ô phẩy, tức là bằng ba xen-ti-mét.' },
+        { start: 177, end: 185, sub: 'Pythagore trong △OHA vuông tại H: AH = √(5² − 3²) = √16 = 4 cm.', say: 'Áp dụng định lý Pi-ta-go trong tam giác Ô Hát A vuông tại Hát, ta tính được A Hát bằng căn bậc hai của năm bình phương trừ ba bình phương, bằng bốn xen-ti-mét.' },
+        { start: 185, end: 192, sub: 'Vậy độ dài dây chung AB = 2·AH = 2·4 = 8 cm.', say: 'Vì Hát là trung điểm của A B nên độ dài dây chung A B bằng hai lần bốn, tức là tám xen-ti-mét.' },
+
+        // Cảnh 7 (192–216s)
+        { start: 192, end: 200, sub: "Bài 3: Hai bánh răng tiếp xúc ngoài, d = 16 cm, OO' = 13 cm.", say: 'Bài tập thực tế số ba: hai bánh răng tiếp xúc ngoài nhau. Đường kính bánh lớn là mười sáu xen-ti-mét, khoảng cách hai trục là mười ba xen-ti-mét. Tính bán kính và đường kính bánh nhỏ.' },
+        { start: 200, end: 207, sub: 'Lưu ý: Đường kính ≠ Bán kính! R = 16 : 2 = 8 cm.', say: 'Chú ý đừng nhầm đường kính với bán kính! Bán kính bánh lớn R là mười sáu chia hai bằng tám xen-ti-mét.' },
+        { start: 207, end: 212, sub: "Tiếp xúc ngoài ⇒ R' = OO' − R = 13 − 8 = 5 cm ⇒ d' = 10 cm.", say: 'Do tiếp xúc ngoài nên bán kính bánh nhỏ bằng mười ba trừ tám bằng năm xen-ti-mét, suy ra đường kính bánh nhỏ là mười xen-ti-mét.' },
+        { start: 212, end: 216, sub: 'Hoàn thành bài học! Mở Mô phỏng hoặc Trắc nghiệm để luyện tập nhé.', say: 'Chúc mừng các em đã hoàn thành bài học! Hãy mở Phòng mô phỏng kéo thả hoặc Trắc nghiệm nhanh để luyện tập thêm nhé.' }
+      ];
+
+      // ============================================================
+      // 2. STATE & DOM
+      // ============================================================
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const viewport = document.getElementById('viewport');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const scrubber = document.getElementById('scrubber');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const speedSelect = document.getElementById('speedSelect');
+      const scenePillsEl = document.getElementById('scenePills');
+      const timelineTicksEl = document.getElementById('timelineTicks');
+      const btnToggleTTS = document.getElementById('btnToggleTTS');
+      const btnToggleAudio = document.getElementById('btnToggleAudio');
+      const recPill = document.getElementById('recPill');
+      const recStatus = document.getElementById('recStatus');
+      const btnStopExport = document.getElementById('btnStopExport');
+
+      let currentTime = 0;
+      let isPlaying = false;
+      let speed = 1;
+      let lastTs = null;
+      let rafId = null;
+      let ttsEnabled = true;
+      let audioEnabled = true;
+      let activeSceneIdx = -1;
+      let activeNarrIdx = -1;
+      let hideTimer = null;
+      let isExporting = false;
+
+      // Web Audio state
+      let audioCtx = null;
+      let audioDest = null;
+      let nextMelodyAt = 0;
+      let melodyStep = 0;
+
+      // WebM Recorder state
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      // Tạo nút cảnh 1–7 và vạch chia timeline
+      SCENES.forEach((sc, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill-btn' + (i === 0 ? ' active' : '');
+        b.textContent = String(i + 1);
+        b.title = `Cảnh ${i + 1}: ${sc.label}`;
+        b.addEventListener('click', () => {
+          seekTo(sc.start + 0.05);
+          if (!isPlaying) play();
+        });
+        scenePillsEl.appendChild(b);
+
+        if (i > 0) {
+          const tick = document.createElement('span');
+          tick.className = 'tick-mark';
+          tick.style.left = (sc.start / DURATION * 100) + '%';
+          timelineTicksEl.appendChild(tick);
+        }
+      });
+
+      const fmtTime = (s) => {
+        const sec = Math.max(0, Math.floor(s));
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      };
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeInOut = (t) => {
+        const x = clamp(t, 0, 1);
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      };
+
+      // ============================================================
+      // 3. WEB AUDIO & VIETNAMESE TTS
+      // ============================================================
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+            audioDest = audioCtx.createMediaStreamDestination();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playChime(freq = 523.25, dur = 0.25, vol = 0.055) {
+        if (!audioEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        if (audioDest) g.connect(audioDest);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playSceneChord() {
+        playChime(392.0, 0.55, 0.035);
+        setTimeout(() => playChime(493.88, 0.55, 0.03), 60);
+        setTimeout(() => playChime(587.33, 0.65, 0.035), 120);
+      }
+
+      const MELODY = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23];
+      function tickAmbientMelody(t) {
+        if (!audioEnabled || !isPlaying) return;
+        if (t < nextMelodyAt) return;
+        nextMelodyAt = t + 0.85;
+        const f = MELODY[melodyStep % MELODY.length];
+        melodyStep++;
+        playChime(f, 0.65, 0.014);
+      }
+
+      let viVoice = null;
+      function findViVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
+            || voices.find(v => v.name && v.name.toLowerCase().includes('vietnam'))
+            || null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => { viVoice = findViVoice(); };
+      }
+
+      function speakText(text) {
+        if (!ttsEnabled || isExporting || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'vi-VN';
+          if (!viVoice) viVoice = findViVoice();
+          if (viVoice) u.voice = viVoice;
+          u.rate = clamp(1.0 * speed, 0.8, 1.45);
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+
+      function stopTTS() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+      }
+
+      function downloadScript() {
+        const lines = [
+          'KỊCH BẢN LỜI GIẢNG: VỊ TRÍ TƯƠNG ĐỐI CỦA HAI ĐƯỜNG TRÒN',
+          'Môn: Toán 9 – Chân trời sáng tạo (Chương 5, Bài 1)',
+          'Thời lượng tổng: 03:36 (216 giây)',
+          '==========================================================',
+          ''
+        ];
+        NARRATION.forEach(n => {
+          lines.push(`[${fmtTime(n.start)} – ${fmtTime(n.end)}] ${n.say}`);
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Kich-ban-Vi-tri-tuong-doi-hai-duong-tron.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // ============================================================
+      // 4. HÀM VẼ ĐỒ HỌA VECTOR CHUẨN TRÊN CANVAS
+      // ============================================================
+      function roundRect(c, x, y, w, h, r, fill, stroke, lw = 2.5, shadow = false) {
+        c.save();
+        if (shadow) {
+          c.shadowColor = 'rgba(30,41,59,0.14)';
+          c.shadowBlur = 0;
+          c.shadowOffsetX = 4;
+          c.shadowOffsetY = 5;
+        }
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        c.shadowColor = 'transparent';
+        if (stroke) {
+          c.lineWidth = lw;
+          c.strokeStyle = stroke;
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      function drawBackground(sceneTitle, sceneCode) {
+        // Nền gradient pastel
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#f8fafc');
+        g.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // Lưới ô ly giấy vẽ mờ
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.055)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Dải header trên cùng y=18..76
+        roundRect(ctx, 28, 18, W - 56, 56, 16, '#ffffff', COLORS.ink, 2.5, true);
+        // Huy hiệu chương bên trái
+        roundRect(ctx, 42, 29, 210, 34, 10, '#dbeafe', COLORS.blue, 2);
+        ctx.fillStyle = COLORS.blue;
+        ctx.font = `800 15px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('TOÁN 9 • CHƯƠNG 5 • BÀI 1', 147, 46);
+
+        // Tiêu đề cảnh
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `800 22px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(sceneTitle, W / 2 + 25, 46);
+
+        // Nhãn số cảnh bên phải
+        roundRect(ctx, W - 142, 29, 98, 34, 10, '#ffedd5', COLORS.orange, 2);
+        ctx.fillStyle = COLORS.orange;
+        ctx.font = `800 15px ${FONT_FAMILY}`;
+        ctx.fillText(sceneCode, W - 93, 46);
+      }
+
+      function drawSubtitlePill(text) {
+        if (!text) return;
+        const maxW = W - 120;
+        roundRect(ctx, 60, 636, W - 120, 62, 18, 'rgba(30, 41, 59, 0.94)', '#f59e0b', 2.5);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 21px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, W / 2, 667, maxW - 36);
+      }
+
+      function drawGear(c, cx, cy, outerR, teeth, angle, fillColor, strokeColor) {
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(angle);
+        const innerR = outerR * 0.8;
+        const step = (Math.PI * 2) / teeth;
+        c.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a = i * step;
+          c.lineTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+          c.lineTo(Math.cos(a + step * 0.2) * outerR, Math.sin(a + step * 0.2) * outerR);
+          c.lineTo(Math.cos(a + step * 0.5) * outerR, Math.sin(a + step * 0.5) * outerR);
+          c.lineTo(Math.cos(a + step * 0.7) * innerR, Math.sin(a + step * 0.7) * innerR);
+        }
+        c.closePath();
+        c.fillStyle = fillColor;
+        c.fill();
+        c.lineWidth = 2.6;
+        c.strokeStyle = strokeColor;
+        c.stroke();
+
+        // Lỗ trục giữa
+        c.beginPath();
+        c.arc(0, 0, outerR * 0.28, 0, Math.PI * 2);
+        c.fillStyle = '#fff';
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      function drawPoint(c, x, y, color, label, lyOffset = -18, pulse = false, t = 0) {
+        if (pulse) {
+          const pr = 9 + Math.sin(t * 6) * 4;
+          c.beginPath();
+          c.arc(x, y, pr, 0, Math.PI * 2);
+          c.strokeStyle = color;
+          c.lineWidth = 2.2;
+          c.globalAlpha = 0.45;
+          c.stroke();
+          c.globalAlpha = 1;
+        }
+        c.beginPath();
+        c.arc(x, y, 6, 0, Math.PI * 2);
+        c.fillStyle = color;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = COLORS.ink;
+        c.stroke();
+
+        if (label) {
+          c.fillStyle = COLORS.ink;
+          ctx.font = `800 17px ${FONT_FAMILY}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(label, x, y + lyOffset);
+        }
+      }
+
+      function drawCircle(c, cx, cy, r, stroke, fill, lw = 3.2) {
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        c.lineWidth = lw;
+        c.strokeStyle = stroke;
+        c.stroke();
+      }
+
+      // Tính toán & vẽ tiếp tuyến chung giữa 2 đường tròn (cx1,cy1,r1) và (cx2,cy2,r2)
+      function drawCommonTangents(c, x1, y1, r1, x2, y2, r2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const d = Math.hypot(dx, dy);
+        if (d < 1e-4) return 0;
+        const baseAngle = Math.atan2(dy, dx);
+        let count = 0;
+
+        c.save();
+        c.setLineDash([8, 6]);
+        c.strokeStyle = COLORS.teal;
+        c.lineWidth = 2.4;
+
+        // Tiếp tuyến ngoài: d >= |r1 - r2|
+        if (d >= Math.abs(r1 - r2) - 1e-3) {
+          const val = clamp((r1 - r2) / d, -1, 1);
+          const alpha = Math.acos(val);
+          const angles = Math.abs(d - Math.abs(r1 - r2)) < 1e-2 ? [baseAngle + alpha] : [baseAngle + alpha, baseAngle - alpha];
+          angles.forEach(a => {
+            const nx = Math.cos(a), ny = Math.sin(a);
+            const p1x = x1 + r1 * nx, p1y = y1 + r1 * ny;
+            const p2x = x2 + r2 * nx, p2y = y2 + r2 * ny;
+            let tx = -ny, ty = nx;
+            if (Math.abs(p2x - p1x) > 1e-3 || Math.abs(p2y - p1y) > 1e-3) {
+              const len = Math.hypot(p2x - p1x, p2y - p1y);
+              tx = (p2x - p1x) / len; ty = (p2y - p1y) / len;
+            }
+            const midx = (p1x + p2x) / 2, midy = (p1y + p2y) / 2;
+            const ext = 260;
+            c.beginPath();
+            c.moveTo(midx - tx * ext, midy - ty * ext);
+            c.lineTo(midx + tx * ext, midy + ty * ext);
+            c.stroke();
+            count++;
+          });
+        }
+
+        // Tiếp tuyến trong: d >= r1 + r2
+        if (d >= r1 + r2 - 1e-3) {
+          const val = clamp((r1 + r2) / d, -1, 1);
+          const alpha = Math.acos(val);
+          const angles = Math.abs(d - (r1 + r2)) < 1e-2 ? [baseAngle] : [baseAngle + alpha, baseAngle - alpha];
+          angles.forEach(a => {
+            const nx = Math.cos(a), ny = Math.sin(a);
+            const p1x = x1 + r1 * nx, p1y = y1 + r1 * ny;
+            const tx = -ny, ty = nx;
+            const ext = 210;
+            c.beginPath();
+            c.moveTo(p1x - tx * ext, p1y - ty * ext);
+            c.lineTo(p1x + tx * ext, p1y + ty * ext);
+            c.stroke();
+            count++;
+          });
+        }
+
+        c.restore();
+        return count;
+      }
+
+      // ============================================================
+      // 5. VẼ 7 CẢNH HOẠT HÌNH 2D
+      // ============================================================
+      function drawScene1(t) {
+        drawBackground('VỊ TRÍ TƯƠNG ĐỐI CỦA HAI ĐƯỜNG TRÒN', 'CẢNH 1/7');
+
+        // Title banner
+        const pTitle = easeOut(t / 1.2);
+        ctx.save();
+        ctx.translate(W / 2, 138 + (1 - pTitle) * -18);
+        ctx.globalAlpha = pTitle;
+        roundRect(ctx, -380, -34, 760, 68, 20, '#fff', COLORS.ink, 3, true);
+        ctx.fillStyle = COLORS.blue;
+        ctx.font = `800 28px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KHÁM PHÁ HÌNH ẢNH TRONG THỰC TẾ', 0, 0);
+        ctx.restore();
+
+        const cards = [
+          { start: 6.5, x: 52, y: 205, title: 'Hai bánh xe đạp', sub: 'Ở ngoài nhau', badge: '0 điểm chung', color: COLORS.blue },
+          { start: 11.5, x: 356, y: 205, title: 'Hai bánh răng ăn khớp', sub: 'Tiếp xúc ngoài', badge: '1 điểm chung', color: COLORS.emerald },
+          { start: 16.5, x: 660, y: 205, title: 'Biểu tượng giao nhau', sub: 'Cắt nhau', badge: '2 điểm chung', color: COLORS.orange },
+          { start: 21.0, x: 964, y: 205, title: 'Bia bắn / gợn sóng', sub: 'Đồng tâm', badge: '0 điểm chung', color: COLORS.purple }
+        ];
+
+        cards.forEach((card, idx) => {
+          const p = easeOut((t - card.start) / 0.8);
+          if (p <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = p;
+          ctx.translate(card.x + 132, card.y + 185 + (1 - p) * 28);
+          ctx.scale(0.92 + 0.08 * p, 0.92 + 0.08 * p);
+          roundRect(ctx, -132, -185, 264, 370, 20, '#fff', COLORS.ink, 3, true);
+
+          // Vùng vẽ minh họa
+          roundRect(ctx, -114, -165, 228, 210, 14, '#f1f5f9', 'rgba(30,41,59,0.12)', 1.5);
+
+          if (idx === 0) {
+            // Hai bánh xe đạp ở ngoài nhau
+            drawCircle(ctx, -56, -60, 44, COLORS.blue, COLORS.blueFill, 4);
+            drawCircle(ctx, 56, -60, 44, COLORS.orange, COLORS.orangeFill, 4);
+            // Nan hoa xoay nhẹ
+            for (let k = 0; k < 6; k++) {
+              const a = t * 1.4 + (k * Math.PI / 3);
+              ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(-56, -60); ctx.lineTo(-56 + Math.cos(a) * 42, -60 + Math.sin(a) * 42); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(56, -60); ctx.lineTo(56 + Math.cos(a) * 42, -60 + Math.sin(a) * 42); ctx.stroke();
+            }
+            // Khung xe đơn giản
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(-56, -60); ctx.lineTo(-8, -102); ctx.lineTo(42, -102); ctx.lineTo(56, -60); ctx.stroke();
+          } else if (idx === 1) {
+            // Hai bánh răng ăn khớp
+            drawGear(ctx, -40, -60, 48, 10, t * 0.9, 'rgba(37,99,235,0.22)', COLORS.blue);
+            drawGear(ctx, 40, -60, 36, 8, -t * 1.125 + 0.35, 'rgba(234,88,12,0.24)', COLORS.orange);
+            drawPoint(ctx, 4, -60, COLORS.emerald, '', 0, true, t);
+          } else if (idx === 2) {
+            // Hai vòng tròn cắt nhau
+            drawCircle(ctx, -28, -60, 52, COLORS.blue, COLORS.blueFill, 4);
+            drawCircle(ctx, 28, -60, 52, COLORS.orange, COLORS.orangeFill, 4);
+            const dy = Math.sqrt(52 * 52 - 28 * 28);
+            drawPoint(ctx, 0, -60 - dy, COLORS.emerald, '', 0, true, t);
+            drawPoint(ctx, 0, -60 + dy, COLORS.emerald, '', 0, true, t);
+          } else {
+            // Bia bắn / gợn sóng đồng tâm
+            const rWave = 68 + Math.sin(t * 2.5) * 4;
+            drawCircle(ctx, 0, -60, rWave, COLORS.blue, COLORS.blueFill, 3.5);
+            drawCircle(ctx, 0, -60, 44, COLORS.orange, COLORS.orangeFill, 3.5);
+            drawCircle(ctx, 0, -60, 20, COLORS.crimson, 'rgba(220,38,38,0.25)', 2.5);
+            drawPoint(ctx, 0, -60, COLORS.ink, 'O ≡ O\'', 30);
+          }
+
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = `800 18px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(card.title, 0, 74);
+
+          ctx.fillStyle = COLORS.muted;
+          ctx.font = `700 16px ${FONT_FAMILY}`;
+          ctx.fillText(card.sub, 0, 102);
+
+          roundRect(ctx, -84, 124, 168, 36, 999, card.color, COLORS.ink, 2);
+          ctx.fillStyle = '#fff';
+          ctx.font = `800 15px ${FONT_FAMILY}`;
+          ctx.fillText(card.badge, 0, 142);
+
+          ctx.restore();
+        });
+      }
+
+      function drawScene2(t) {
+        drawBackground('KHÁM PHÁ 3 VỊ TRÍ TƯƠNG ĐỐI & HỆ THỨC', 'CẢNH 2/7');
+        const lt = t - 26; // 0..42
+        const R = 4, R2 = 2;
+        const scale = 34; // px/cm
+
+        // Nội suy khoảng cách OO' từ 8.5 về 0 dừng mượt tại từng vị trí
+        let d = 8.5, status = 'Ở ngoài nhau', ineq = "OO' > R + R'", pts = '0 điểm chung', badgeColor = COLORS.blue, zone = 0;
+        if (lt < 7) { d = 8.2; zone = 0; }
+        else if (lt < 13) {
+          d = lerp(8.2, 6, easeInOut((lt - 7) / 2.2));
+          if (d < 6.08) { status = 'Tiếp xúc ngoài'; ineq = "OO' = R + R'"; pts = '1 điểm chung (tiếp điểm)'; badgeColor = COLORS.emerald; zone = 1; }
+        } else if (lt < 26) {
+          d = lerp(6, 4.2, easeInOut((lt - 13) / 2.5));
+          if (d < 5.95) { status = 'Cắt nhau'; ineq = "R − R' < OO' < R + R'"; pts = '2 điểm chung (giao điểm)'; badgeColor = COLORS.orange; zone = 2; }
+        } else if (lt < 32) {
+          d = lerp(4.2, 2, easeInOut((lt - 26) / 2.2));
+          if (d < 2.08) { status = 'Tiếp xúc trong'; ineq = "OO' = R − R'"; pts = '1 điểm chung (tiếp điểm)'; badgeColor = COLORS.emerald; zone = 3; }
+        } else if (lt < 37) {
+          d = lerp(2, 1.0, easeInOut((lt - 32) / 2.2));
+          if (d < 1.95) { status = "(O) đựng (O')"; ineq = "OO' < R − R'"; pts = '0 điểm chung'; badgeColor = COLORS.blue; zone = 4; }
+        } else {
+          d = lerp(1.0, 0, easeInOut((lt - 37) / 2.0));
+          if (d < 0.08) { status = 'Đồng tâm (đặc biệt)'; ineq = "OO' = 0 (R > R')"; pts = '0 điểm chung'; badgeColor = COLORS.purple; zone = 5; }
+        }
+
+        // Card sân khấu chính
+        roundRect(ctx, 40, 96, W - 80, 385, 22, '#fff', COLORS.ink, 3, true);
+
+        const ox = 460, oy = 290;
+        const o2x = ox + d * scale;
+
+        // Trục nối tâm OO'
+        ctx.strokeStyle = COLORS.crimson;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(220, oy); ctx.lineTo(1060, oy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Đoạn OO' đặc
+        ctx.strokeStyle = COLORS.crimson;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(o2x, oy); ctx.stroke();
+
+        // Hai đường tròn
+        drawCircle(ctx, ox, oy, R * scale, COLORS.blue, COLORS.blueFill, 3.6);
+        drawCircle(ctx, o2x, oy, R2 * scale, COLORS.orange, COLORS.orangeFill, 3.6);
+
+        // Điểm chung
+        if (Math.abs(d - (R + R2)) < 0.08) {
+          drawPoint(ctx, ox + R * scale, oy, COLORS.emerald, 'Tiếp điểm', -26, true, t);
+        } else if (Math.abs(d - (R - R2)) < 0.08 && d > 0.1) {
+          drawPoint(ctx, ox + R * scale, oy, COLORS.emerald, 'Tiếp điểm', -26, true, t);
+        } else if (d > R - R2 + 0.08 && d < R + R2 - 0.08) {
+          const xInt = (R * R - R2 * R2 + d * d) / (2 * d);
+          const yInt = Math.sqrt(Math.max(0, R * R - xInt * xInt));
+          ctx.strokeStyle = COLORS.purple; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(ox + xInt * scale, oy - yInt * scale); ctx.lineTo(ox + xInt * scale, oy + yInt * scale); ctx.stroke();
+          drawPoint(ctx, ox + xInt * scale, oy - yInt * scale, COLORS.emerald, 'A', -20, true, t);
+          drawPoint(ctx, ox + xInt * scale, oy + yInt * scale, COLORS.emerald, 'B', 22, true, t);
+        }
+
+        drawPoint(ctx, ox, oy, COLORS.blue, 'O', 24);
+        drawPoint(ctx, o2x, oy, COLORS.orange, d < 0.15 ? "O ≡ O'" : "O'", -22);
+
+        // Badge trạng thái góc trên phải trong card
+        roundRect(ctx, 845, 118, 365, 128, 16, '#f8fafc', badgeColor, 3);
+        ctx.fillStyle = badgeColor;
+        ctx.font = `800 22px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(status, 868, 152);
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `800 20px ${FONT_FAMILY}`;
+        ctx.fillText(ineq, 868, 188);
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = `700 17px ${FONT_FAMILY}`;
+        ctx.fillText(`${pts} • OO' = ${d.toFixed(1)} cm`, 868, 222);
+
+        // Thước so sánh (Number Line) bên dưới
+        roundRect(ctx, 40, 498, W - 80, 120, 20, '#fff', COLORS.ink, 3, true);
+        const lx1 = 150, lx2 = 1130, lMax = 9, ly = 562;
+        const mapX = (val) => lx1 + (val / lMax) * (lx2 - lx1);
+
+        // Tô màu các vùng trên trục số
+        ctx.fillStyle = 'rgba(37,99,235,0.18)';
+        ctx.fillRect(mapX(0), ly - 10, mapX(2) - mapX(0), 20);
+        ctx.fillStyle = 'rgba(234,88,12,0.22)';
+        ctx.fillRect(mapX(2), ly - 10, mapX(6) - mapX(2), 20);
+        ctx.fillStyle = 'rgba(37,99,235,0.18)';
+        ctx.fillRect(mapX(6), ly - 10, mapX(9) - mapX(6), 20);
+
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(lx1, ly); ctx.lineTo(lx2, ly); ctx.stroke();
+
+        // Các mốc 0, R−R' (=2), R+R' (=6)
+        [
+          { v: 0, label: '0 (Đồng tâm)' },
+          { v: 2, label: "R − R' = 2" },
+          { v: 6, label: "R + R' = 6" },
+          { v: 9, label: '9 cm' }
+        ].forEach(m => {
+          const mx = mapX(m.v);
+          ctx.beginPath(); ctx.moveTo(mx, ly - 16); ctx.lineTo(mx, ly + 16); ctx.stroke();
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = `800 15px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(m.label, mx, ly + 36);
+        });
+
+        // Con trỏ hình thoi OO' di chuyển
+        const dxPos = mapX(clamp(d, 0, lMax));
+        ctx.save();
+        ctx.translate(dxPos, ly - 24);
+        ctx.fillStyle = COLORS.crimson;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 12); ctx.lineTo(10, -2); ctx.lineTo(0, -16); ctx.lineTo(-10, -2); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLORS.crimson;
+        ctx.font = `800 15px ${FONT_FAMILY}`;
+        ctx.fillText(`OO' = ${d.toFixed(1)}`, 0, -28);
+        ctx.restore();
+      }
+
+      function drawScene3(t) {
+        drawBackground("TÍNH CHẤT ĐƯỜNG NỐI TÂM OO' & TIẾP TUYẾN CHUNG", 'CẢNH 3/7');
+        const lt = t - 68; // 0..30
+
+        const panels = [
+          { start: 0, x: 42, title: '1. Trục đối xứng', desc: "OO' là trục đối xứng\ncủa hai đường tròn" },
+          { start: 7.5, x: 446, title: '2. Tiếp xúc nhau', desc: "Tiếp điểm luôn nằm\ntrên đường nối tâm OO'" },
+          { start: 14.5, x: 850, title: '3. Cắt nhau tại A, B', desc: "OO' là đường trung trực\ncủa dây chung AB (⊥ tại H)" }
+        ];
+
+        panels.forEach((p, idx) => {
+          const prog = easeOut((lt - p.start) / 0.8);
+          if (prog <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = prog;
+          roundRect(ctx, p.x, 102, 386, 360, 20, '#fff', COLORS.ink, 3, true);
+          ctx.fillStyle = COLORS.blue;
+          ctx.font = `800 20px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(p.title, p.x + 193, 138);
+
+          const cx = p.x + 193, cy = 266;
+          if (idx === 0) {
+            // Trục đối xứng
+            ctx.setLineDash([8, 6]);
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(p.x + 30, cy); ctx.lineTo(p.x + 356, cy); ctx.stroke();
+            ctx.setLineDash([]);
+            drawCircle(ctx, cx - 44, cy, 56, COLORS.blue, COLORS.blueFill, 3.2);
+            drawCircle(ctx, cx + 44, cy, 42, COLORS.orange, COLORS.orangeFill, 3.2);
+            drawPoint(ctx, cx - 44, cy, COLORS.blue, 'O', -18);
+            drawPoint(ctx, cx + 44, cy, COLORS.orange, "O'", -18);
+          } else if (idx === 1) {
+            // Tiếp xúc ngoài & tiếp điểm trên OO'
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx - 120, cy); ctx.lineTo(cx + 120, cy); ctx.stroke();
+            drawCircle(ctx, cx - 45, cy, 55, COLORS.blue, COLORS.blueFill, 3.2);
+            drawCircle(ctx, cx + 48, cy, 38, COLORS.orange, COLORS.orangeFill, 3.2);
+            drawPoint(ctx, cx - 45, cy, COLORS.blue, 'O', -18);
+            drawPoint(ctx, cx + 48, cy, COLORS.orange, "O'", -18);
+            drawPoint(ctx, cx + 10, cy, COLORS.emerald, 'Tiếp điểm', 26, true, t);
+          } else {
+            // Cắt nhau tại A, B với ký hiệu vuông góc & bằng nhau
+            const ox = cx - 48, o2x = cx + 48;
+            drawCircle(ctx, ox, cy, 72, COLORS.blue, COLORS.blueFill, 3.2);
+            drawCircle(ctx, o2x, cy, 72, COLORS.orange, COLORS.orangeFill, 3.2);
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(o2x, cy); ctx.stroke();
+            const hy = Math.sqrt(72 * 72 - 48 * 48);
+            ctx.strokeStyle = COLORS.purple; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(cx, cy - hy); ctx.lineTo(cx, cy + hy); ctx.stroke();
+            // Ký hiệu vuông góc tại H
+            ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+            ctx.strokeRect(cx, cy - 12, 12, 12);
+            // Vạch bằng nhau HA = HB
+            ctx.beginPath(); ctx.moveTo(cx - 7, cy - hy / 2); ctx.lineTo(cx + 7, cy - hy / 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 7, cy + hy / 2); ctx.lineTo(cx + 7, cy + hy / 2); ctx.stroke();
+            drawPoint(ctx, ox, cy, COLORS.blue, 'O', -18);
+            drawPoint(ctx, o2x, cy, COLORS.orange, "O'", -18);
+            drawPoint(ctx, cx, cy - hy, COLORS.emerald, 'A', -18);
+            drawPoint(ctx, cx, cy + hy, COLORS.emerald, 'B', 20);
+            drawPoint(ctx, cx, cy, COLORS.crimson, 'H', 18);
+          }
+
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = `700 16px ${FONT_FAMILY}`;
+          p.desc.split('\n').forEach((line, li) => {
+            ctx.fillText(line, p.x + 193, 405 + li * 24);
+          });
+          ctx.restore();
+        });
+
+        // Dải mở rộng: Số tiếp tuyến chung (22.5s+)
+        const pStrip = easeOut((lt - 21) / 0.8);
+        if (pStrip > 0) {
+          ctx.save();
+          ctx.globalAlpha = pStrip;
+          roundRect(ctx, 42, 486, W - 84, 130, 18, '#f0fdfa', COLORS.teal, 3, true);
+          ctx.fillStyle = COLORS.teal;
+          ctx.font = `800 19px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('MỞ RỘNG: SỐ TIẾP TUYẾN CHUNG CỦA HAI ĐƯỜNG TRÒN', W / 2, 518);
+
+          const items = [
+            { lbl: 'Ngoài nhau', n: '4 tiếp tuyến' },
+            { lbl: 'Tiếp xúc ngoài', n: '3 tiếp tuyến' },
+            { lbl: 'Cắt nhau', n: '2 tiếp tuyến' },
+            { lbl: 'Tiếp xúc trong', n: '1 tiếp tuyến' },
+            { lbl: 'Đựng / Đồng tâm', n: '0 tiếp tuyến' }
+          ];
+          items.forEach((it, idx) => {
+            const bx = 72 + idx * 230;
+            roundRect(ctx, bx, 538, 210, 62, 12, '#fff', COLORS.teal, 2);
+            ctx.fillStyle = COLORS.ink;
+            ctx.font = `700 15px ${FONT_FAMILY}`;
+            ctx.fillText(it.lbl, bx + 105, 558);
+            ctx.fillStyle = COLORS.teal;
+            ctx.font = `800 18px ${FONT_FAMILY}`;
+            ctx.fillText(it.n, bx + 105, 583);
+          });
+          ctx.restore();
+        }
+      }
+
+      function drawScene4(t) {
+        drawBackground('BẢNG TỔNG HỢP GHI BÀI (R ≥ R\')', 'CẢNH 4/7');
+        const lt = t - 98;
+        const rows = [
+          ['Không giao nhau', 'Ở ngoài nhau', '0', "OO' > R + R'", '4 (2 ngoài, 2 trong)'],
+          ['Không giao nhau', "(O) đựng (O')", '0', "OO' < R − R'", '0'],
+          ['Tiếp xúc nhau', 'Tiếp xúc ngoài', '1', "OO' = R + R'", '3 (2 ngoài, 1 trong)'],
+          ['Tiếp xúc nhau', 'Tiếp xúc trong', '1', "OO' = R − R' (R > R')", '1 (ngoài)'],
+          ['Cắt nhau', 'Cắt nhau', '2', "R − R' < OO' < R + R'", '2 (ngoài)']
+        ];
+        const colX = [56, 286, 526, 668, 968];
+        const colW = [230, 240, 142, 300, 256];
+        const headers = ['Nhóm vị trí', 'Trường hợp', 'Điểm chung', "Hệ thức (R ≥ R')", 'Tiếp tuyến chung'];
+
+        // Khung bảng
+        roundRect(ctx, 56, 108, W - 112, 420, 18, '#fff', COLORS.ink, 3, true);
+        // Header bảng
+        roundRect(ctx, 56, 108, W - 112, 60, [18, 18, 0, 0], COLORS.blue, COLORS.ink, 3);
+        ctx.fillStyle = '#fff';
+        ctx.font = `800 18px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        headers.forEach((h, i) => ctx.fillText(h, colX[i] + colW[i] / 2, 138));
+
+        // Dòng nổi bật tuần tự
+        const activeRow = lt < 5 ? -1 : lt < 9 ? (lt < 7 ? 0 : 1) : lt < 14 ? (lt < 11.5 ? 2 : 3) : 4;
+
+        rows.forEach((r, ri) => {
+          const ry = 168 + ri * 72;
+          if (ri === activeRow) {
+            ctx.fillStyle = COLORS.warmHi;
+            ctx.fillRect(58, ry + 1, W - 116, 70);
+          } else if (ri % 2 === 1) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(58, ry + 1, W - 116, 70);
+          }
+          ctx.strokeStyle = 'rgba(30,41,59,0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(56, ry); ctx.lineTo(W - 56, ry); ctx.stroke();
+
+          ctx.fillStyle = COLORS.ink;
+          ctx.textAlign = 'center';
+          r.forEach((cell, ci) => {
+            ctx.font = ci === 3 || ci === 2 ? `800 19px ${FONT_FAMILY}` : `700 17px ${FONT_FAMILY}`;
+            ctx.fillStyle = ci === 3 ? COLORS.crimson : (ci === 2 ? COLORS.blue : COLORS.ink);
+            ctx.fillText(cell, colX[ci] + colW[ci] / 2, ry + 36);
+          });
+        });
+
+        // Đường dọc ngăn cột
+        ctx.strokeStyle = 'rgba(30,41,59,0.14)';
+        for (let i = 1; i < colX.length; i++) {
+          ctx.beginPath(); ctx.moveTo(colX[i], 108); ctx.lineTo(colX[i], 528); ctx.stroke();
+        }
+
+        // Ghi chú cuối bảng
+        roundRect(ctx, 56, 548, W - 112, 66, 16, '#ede9fe', COLORS.purple, 2.5, true);
+        ctx.fillStyle = '#4c1d95';
+        ctx.font = `800 19px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.fillText("Chú ý: Khi OO' = 0 và R > R', hai đường tròn đồng tâm (0 điểm chung, 0 tiếp tuyến chung).", W / 2, 581);
+      }
+
+      function drawScene5(t) {
+        drawBackground('LUYỆN TẬP: BÀI 1 & BẪY ĐỔI ĐƠN VỊ', 'CẢNH 5/7');
+        const lt = t - 120; // 0..34
+
+        const cases = [
+          {
+            start: 4, y: 102,
+            head: "a) R = 5 cm, R' = 3 cm, OO' = 6 cm",
+            calc: "R − R' = 2 < 6 < 8 = R + R'",
+            res: '⇒ Cắt nhau (2 điểm chung)',
+            col: COLORS.orange, R: 5, R2: 3, d: 6, caution: false
+          },
+          {
+            start: 13.5, y: 278,
+            head: "b) R = 4 cm, R' = 30 mm, OO' = 1 cm",
+            calc: "Đổi: 30 mm = 3 cm. OO' = 1 = 4 − 3",
+            res: '⇒ Tiếp xúc trong (1 điểm chung)',
+            col: COLORS.emerald, R: 4, R2: 3, d: 1, caution: true
+          },
+          {
+            start: 24.5, y: 454,
+            head: "c) R = 7 cm, R' = 2 cm, OO' = 10 cm",
+            calc: "10 > 7 + 2 = 9 = R + R'",
+            res: '⇒ Ở ngoài nhau (0 điểm chung)',
+            col: COLORS.blue, R: 7, R2: 2, d: 10, caution: false
+          }
+        ];
+
+        cases.forEach((c) => {
+          const p = easeOut((lt - c.start) / 0.7);
+          if (p <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = p;
+          roundRect(ctx, 48, c.y, W - 96, 158, 18, '#fff', COLORS.ink, 3, true);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = `800 22px ${FONT_FAMILY}`;
+          ctx.fillText(c.head, 80, c.y + 42);
+
+          if (c.caution) {
+            roundRect(ctx, 560, c.y + 18, 290, 36, 999, '#fef3c7', COLORS.amber, 2.5);
+            ctx.fillStyle = '#92400e';
+            ctx.font = `800 15px ${FONT_FAMILY}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('⚠ Cẩn thận đơn vị: 30 mm = 3 cm', 705, c.y + 36);
+            ctx.textAlign = 'left';
+          }
+
+          ctx.fillStyle = COLORS.muted;
+          ctx.font = `700 20px ${FONT_FAMILY}`;
+          ctx.fillText(c.calc, 80, c.y + 84);
+
+          ctx.fillStyle = c.col;
+          ctx.font = `800 23px ${FONT_FAMILY}`;
+          ctx.fillText(c.res, 80, c.y + 126);
+
+          // Sơ đồ mini chuẩn tỷ lệ bên phải
+          roundRect(ctx, 900, c.y + 14, 308, 130, 12, '#f8fafc', 'rgba(30,41,59,0.14)', 1.5);
+          const sc = c.d === 10 ? 11.5 : (c.R === 5 ? 11 : 12);
+          const midX = 1030, midY = c.y + 79;
+          const ox = midX - (c.d * sc) / 2, o2x = midX + (c.d * sc) / 2;
+          drawCircle(ctx, ox, midY, c.R * sc, COLORS.blue, COLORS.blueFill, 2.5);
+          drawCircle(ctx, o2x, midY, c.R2 * sc, COLORS.orange, COLORS.orangeFill, 2.5);
+          ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(o2x, midY); ctx.stroke();
+          drawPoint(ctx, ox, midY, COLORS.blue, '', 0);
+          drawPoint(ctx, o2x, midY, COLORS.orange, '', 0);
+          ctx.restore();
+        });
+      }
+
+      function drawScene6(t) {
+        drawBackground('VẬN DỤNG: DÂY CHUNG & ĐỊNH LÝ PYTHAGORE', 'CẢNH 6/7');
+        const lt = t - 154; // 0..38
+
+        // Card đề bài
+        roundRect(ctx, 42, 96, W - 84, 68, 16, '#fff', COLORS.ink, 2.8, true);
+        ctx.fillStyle = COLORS.blue;
+        ctx.font = `800 20px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.fillText("Bài 2: Cho (O; 5 cm) và (O'; 5 cm) cắt nhau tại A, B, biết OO' = 6 cm. Tính độ dài dây chung AB.", 68, 130);
+
+        // Hình học chuẩn tỷ lệ bên trái
+        roundRect(ctx, 42, 182, 540, 434, 20, '#fff', COLORS.ink, 3, true);
+        const cx = 312, cy = 400, sc = 36; // 1 cm = 36 px
+        const ox = cx - 3 * sc, o2x = cx + 3 * sc;
+
+        drawCircle(ctx, ox, cy, 5 * sc, COLORS.blue, COLORS.blueFill, 3.2);
+        drawCircle(ctx, o2x, cy, 5 * sc, COLORS.orange, COLORS.orangeFill, 3.2);
+
+        // Tô tam giác vuông △OHA
+        if (lt > 10) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.beginPath();
+          ctx.moveTo(ox, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy - 4 * sc); ctx.closePath();
+          ctx.fill();
+        }
+
+        // Đoạn OO' và dây chung AB
+        ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(o2x, cy); ctx.stroke();
+
+        ctx.strokeStyle = COLORS.purple; ctx.lineWidth = 3.8;
+        ctx.beginPath(); ctx.moveTo(cx, cy - 4 * sc); ctx.lineTo(cx, cy + 4 * sc); ctx.stroke();
+
+        // Bán kính OA
+        ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(cx, cy - 4 * sc); ctx.stroke();
+
+        // Góc vuông tại H
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.2;
+        ctx.strokeRect(cx - 14, cy - 14, 14, 14);
+
+        drawPoint(ctx, ox, cy, COLORS.blue, 'O', -20);
+        drawPoint(ctx, o2x, cy, COLORS.orange, "O'", -20);
+        drawPoint(ctx, cx, cy - 4 * sc, COLORS.emerald, 'A', -18);
+        drawPoint(ctx, cx, cy + 4 * sc, COLORS.emerald, 'B', 20);
+        drawPoint(ctx, cx, cy, COLORS.crimson, 'H', 20);
+
+        // Nhãn số đo
+        ctx.font = `800 16px ${FONT_FAMILY}`;
+        ctx.fillStyle = COLORS.blue;
+        ctx.fillText('5 cm', ox + 38, cy - 88);
+        ctx.fillStyle = COLORS.crimson;
+        if (lt > 15) ctx.fillText('3 cm', ox + 52, cy + 22);
+        ctx.fillStyle = COLORS.purple;
+        if (lt > 22) ctx.fillText('4 cm', cx + 32, cy - 72);
+
+        // Bên phải: Gợi ý suy luận ngược rồi chuyển sang Lời giải
+        roundRect(ctx, 606, 182, 632, 434, 20, '#fff', COLORS.ink, 3, true);
+        if (lt < 14) {
+          roundRect(ctx, 634, 232, 576, 150, 18, '#fefce8', COLORS.amber, 3);
+          ctx.fillStyle = '#92400e';
+          ctx.font = `800 22px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('💡 GỢI Ý SUY LUẬN NGƯỢC', 922, 274);
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = `800 21px ${FONT_FAMILY}`;
+          ctx.fillText('Muốn tính AB → tìm AH → xét △OHA vuông tại H', 922, 316);
+          ctx.fillStyle = COLORS.muted;
+          ctx.font = `700 18px ${FONT_FAMILY}`;
+          ctx.fillText('(Áp dụng định lý Pythagore)', 922, 352);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = COLORS.emerald;
+          ctx.font = `800 21px ${FONT_FAMILY}`;
+          ctx.fillText('LỜI GIẢI CHI TIẾT:', 634, 224);
+
+          const steps = [
+            { at: 14, txt: "• Gọi H là giao điểm của OO' và AB." },
+            { at: 16, txt: "• OO' là đường trung trực của AB ⇒ OO' ⊥ AB tại H, HA = HB." },
+            { at: 19, txt: "• △OAO' cân tại A có đường cao AH ⇒ OH = OO'/2 = 3 (cm)." },
+            { at: 23, txt: "• Áp dụng định lý Pythagore trong △OHA vuông tại H:" },
+            { at: 26, txt: "  AH = √(OA² − OH²) = √(5² − 3²) = √16 = 4 (cm)." },
+            { at: 30, txt: "• Vậy độ dài dây chung: AB = 2·AH = 2·4 = 8 (cm)." }
+          ];
+          steps.forEach((st, i) => {
+            if (lt < st.at) return;
+            const isLast = i === steps.length - 1;
+            ctx.fillStyle = isLast ? COLORS.purple : COLORS.ink;
+            ctx.font = `${isLast ? 800 : 700} 18px ${FONT_FAMILY}`;
+            ctx.fillText(st.txt, 634, 274 + i * 52, 578);
+          });
+        }
+      }
+
+      function drawScene7(t) {
+        drawBackground('THỰC TẾ: HAI BÁNH RĂNG & KẾT BÀI', 'CẢNH 7/7');
+        const lt = t - 192; // 0..24
+
+        // Đề bài
+        roundRect(ctx, 42, 96, W - 84, 68, 16, '#fff', COLORS.ink, 2.8, true);
+        ctx.fillStyle = COLORS.orange;
+        ctx.font = `800 19.5px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.fillText("Bài 3: Hai bánh răng tiếp xúc ngoài. Đường kính bánh lớn là 16 cm, OO' = 13 cm. Tính R' và đường kính bánh nhỏ.", 68, 130);
+
+        // Hai bánh răng hoạt hình bên trái
+        roundRect(ctx, 42, 182, 560, 434, 20, '#fff', COLORS.ink, 3, true);
+        const gx1 = 236, gx2 = 468, gy = 408;
+        drawGear(ctx, gx1, gy, 140, 14, t * 0.7, 'rgba(37,99,235,0.2)', COLORS.blue);
+        drawGear(ctx, gx2, gy, 92, 10, -t * 0.98 + 0.3, 'rgba(234,88,12,0.22)', COLORS.orange);
+
+        // Đoạn nối tâm OO'
+        ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(gx1, gy); ctx.lineTo(gx2, gy); ctx.stroke();
+        drawPoint(ctx, gx1, gy, COLORS.blue, 'O', 26);
+        drawPoint(ctx, gx2, gy, COLORS.orange, "O'", 26);
+        drawPoint(ctx, 376, gy, COLORS.emerald, '', 0, true, t);
+
+        ctx.fillStyle = COLORS.crimson;
+        ctx.font = `800 18px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.fillText("OO' = 13 cm", 352, gy - 20);
+        ctx.fillStyle = COLORS.blue;
+        ctx.fillText('d = 16 cm (R = 8 cm)', gx1, 240);
+
+        // Cờ cảnh báo Đường kính ≠ Bán kính
+        roundRect(ctx, 64, 548, 300, 44, 999, '#fef3c7', COLORS.amber, 2.5);
+        ctx.fillStyle = '#92400e';
+        ctx.font = `800 16px ${FONT_FAMILY}`;
+        ctx.fillText('⚠ Đường kính ≠ Bán kính!', 214, 570);
+
+        // Lời giải bên phải
+        roundRect(ctx, 626, 182, 612, 434, 20, '#fff', COLORS.ink, 3, true);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = COLORS.emerald;
+        ctx.font = `800 22px ${FONT_FAMILY}`;
+        ctx.fillText('LỜI GIẢI:', 658, 228);
+
+        const sol = [
+          { at: 7, txt: '• Bán kính bánh lớn: R = 16 : 2 = 8 (cm).' },
+          { at: 10, txt: "• Hai bánh răng tiếp xúc ngoài ⇒ OO' = R + R'." },
+          { at: 13, txt: "⇒ R' = OO' − R = 13 − 8 = 5 (cm)." },
+          { at: 16, txt: "• Đường kính bánh nhỏ: d' = 2·R' = 10 (cm)." }
+        ];
+        sol.forEach((s, idx) => {
+          if (lt < s.at) return;
+          ctx.fillStyle = idx === 3 ? COLORS.orange : COLORS.ink;
+          ctx.font = `${idx >= 2 ? 800 : 700} 21px ${FONT_FAMILY}`;
+          ctx.fillText(s.txt, 658, 286 + idx * 58);
+        });
+
+        // Banner kết thúc
+        if (lt >= 19.5) {
+          roundRect(ctx, 650, 514, 564, 78, 16, '#dbeafe', COLORS.blue, 2.5);
+          ctx.fillStyle = COLORS.blue;
+          ctx.font = `800 18px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🎉 Hoàn thành bài học! Hãy mở Phòng mô phỏng', 932, 542);
+          ctx.fillText('hoặc Trắc nghiệm để luyện tập thêm nhé.', 932, 569);
+        }
+      }
+
+      // Hàm render tổng hợp tại thời điểm t
+      function render(t) {
+        const clamped = clamp(t, 0, DURATION);
+        if (clamped < 26) drawScene1(clamped);
+        else if (clamped < 68) drawScene2(clamped);
+        else if (clamped < 98) drawScene3(clamped);
+        else if (clamped < 120) drawScene4(clamped);
+        else if (clamped < 154) drawScene5(clamped);
+        else if (clamped < 192) drawScene6(clamped);
+        else drawScene7(clamped);
+
+        const narr = NARRATION.find(n => clamped >= n.start && clamped < n.end) || NARRATION[NARRATION.length - 1];
+        drawSubtitlePill(narr.sub);
+
+        // Cập nhật UI ngoài canvas
+        scrubber.value = clamped;
+        timeDisplay.textContent = `${fmtTime(clamped)} / ${fmtTime(DURATION)}`;
+
+        const sIdx = SCENES.findIndex(s => clamped >= s.start && clamped < s.end);
+        const resolvedScene = sIdx === -1 ? SCENES.length - 1 : sIdx;
+        if (resolvedScene !== activeSceneIdx) {
+          const isFirst = activeSceneIdx === -1;
+          activeSceneIdx = resolvedScene;
+          document.querySelectorAll('.pill-btn').forEach((b, i) => b.classList.toggle('active', i === resolvedScene));
+          if (!isFirst && isPlaying) playSceneChord();
+        }
+
+        const nIdx = NARRATION.findIndex(n => clamped >= n.start && clamped < n.end);
+        const resolvedNarr = nIdx === -1 ? NARRATION.length - 1 : nIdx;
+        if (resolvedNarr !== activeNarrIdx) {
+          activeNarrIdx = resolvedNarr;
+          if (isPlaying) speakText(NARRATION[resolvedNarr].say);
+        }
+      }
+
+      // ============================================================
+      // 6. ĐIỀU KHIỂN PHÁT, AUTO-HIDE & PHÍM TẮT
+      // ============================================================
+      function resetHideTimer() {
+        viewport.classList.remove('ui-hidden');
+        clearTimeout(hideTimer);
+        if (isPlaying && !isExporting) {
+          hideTimer = setTimeout(() => viewport.classList.add('ui-hidden'), 2200);
+        }
+      }
+
+      function loop(ts) {
+        if (!isPlaying) return;
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000) * speed;
+        lastTs = ts;
+        currentTime += dt;
+
+        tickAmbientMelody(currentTime);
+
+        if (isExporting) {
+          recStatus.textContent = `Đang xuất WebM: ${Math.min(100, Math.round(currentTime / DURATION * 100))}%`;
+        }
+
+        if (currentTime >= DURATION) {
+          currentTime = DURATION;
+          render(currentTime);
+          pause();
+          if (isExporting) stopExport();
+          return;
+        }
+        render(currentTime);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function play() {
+        ensureAudio();
+        if (currentTime >= DURATION) {
+          currentTime = 0;
+          activeNarrIdx = -1;
+        }
+        isPlaying = true;
+        lastTs = null;
+        nextMelodyAt = currentTime + 0.1;
+        btnPlayPause.textContent = '⏸ Tạm dừng';
+        resetHideTimer();
+        if (activeNarrIdx >= 0 && ttsEnabled && !isExporting) {
+          speakText(NARRATION[activeNarrIdx].say);
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function pause() {
+        isPlaying = false;
+        lastTs = null;
+        if (rafId) cancelAnimationFrame(rafId);
+        stopTTS();
+        btnPlayPause.textContent = '▶ Phát';
+        clearTimeout(hideTimer);
+        if (!isExporting) viewport.classList.remove('ui-hidden');
+      }
+
+      function togglePlay() {
+        if (isPlaying) pause(); else play();
+      }
+
+      function seekTo(sec) {
+        currentTime = clamp(sec, 0, DURATION);
+        activeNarrIdx = -1;
+        nextMelodyAt = currentTime + 0.1;
+        render(currentTime);
+      }
+
+      btnPlayPause.addEventListener('click', togglePlay);
+      canvas.addEventListener('click', () => {
+        if (isExporting) return;
+        togglePlay();
+      });
+      btnRestart.addEventListener('click', () => { seekTo(0); play(); });
+      scrubber.addEventListener('input', (e) => seekTo(parseFloat(e.target.value)));
+      speedSelect.addEventListener('change', (e) => { speed = parseFloat(e.target.value); });
+
+      btnToggleTTS.addEventListener('click', () => {
+        ttsEnabled = !ttsEnabled;
+        btnToggleTTS.classList.toggle('active', ttsEnabled);
+        if (!ttsEnabled) stopTTS();
+      });
+      btnToggleAudio.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        btnToggleAudio.classList.toggle('active', audioEnabled);
+      });
+      document.getElementById('btnDownloadScript').addEventListener('click', downloadScript);
+      document.getElementById('btnExportDownloadScript').addEventListener('click', downloadScript);
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) viewport.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+
+      ['mousemove', 'pointerdown', 'touchstart'].forEach(ev => {
+        viewport.addEventListener(ev, () => {
+          if (!isExporting) resetHideTimer();
+        }, { passive: true });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) {
+          if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          return;
+        }
+        resetHideTimer();
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        else if (e.key === 'ArrowRight') seekTo(currentTime + 5);
+        else if (e.key === 'ArrowLeft') seekTo(currentTime - 5);
+        else if (e.key.toLowerCase() === 'f') document.getElementById('btnFullscreen').click();
+        else if (e.key >= '1' && e.key <= '7') {
+          seekTo(SCENES[Number(e.key) - 1].start + 0.05);
+          if (!isPlaying) play();
+        }
+      });
+
+      // ============================================================
+      // 7. XUẤT VIDEO WEBM (1280×720 30FPS + WEB AUDIO)
+      // ============================================================
+      function openModal(id) {
+        pause();
+        document.getElementById(id).classList.add('open');
+      }
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.close).classList.remove('open');
+        });
+      });
+
+      document.getElementById('btnOpenExport').addEventListener('click', () => openModal('exportModal'));
+      document.getElementById('btnStartExport').addEventListener('click', startExport);
+      btnStopExport.addEventListener('click', stopExport);
+
+      function startExport() {
+        document.getElementById('exportModal').classList.remove('open');
+        ensureAudio();
+        const stream = canvas.captureStream(30);
+        if (audioDest) {
+          audioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        }
+
+        const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        const chosen = mimeTypes.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+        recordedChunks = [];
+        try {
+          mediaRecorder = new MediaRecorder(stream, chosen ? { mimeType: chosen } : undefined);
+        } catch {
+          recStatus.textContent = 'Trình duyệt không hỗ trợ xuất WebM';
+          recPill.classList.add('show');
+          return;
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: chosen || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Vi-tri-tuong-doi-hai-duong-tron.webm';
+          a.click();
+          URL.revokeObjectURL(url);
+          isExporting = false;
+          recPill.classList.remove('show');
+          viewport.classList.remove('ui-hidden');
+        };
+
+        isExporting = true;
+        viewport.classList.add('ui-hidden');
+        recPill.classList.add('show');
+        speed = 1;
+        speedSelect.value = '1';
+        seekTo(0);
+        mediaRecorder.start(200);
+        play();
+      }
+
+      function stopExport() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        pause();
+      }
+
+      // ============================================================
+      // 8. PHÒNG MÔ PHỎNG KÉO THẢ (SANDBOX)
+      // ============================================================
+      const sbCanvas = document.getElementById('sandboxCanvas');
+      const sbCtx = sbCanvas.getContext('2d');
+      const sbR = document.getElementById('sbR');
+      const sbR2 = document.getElementById('sbR2');
+      const sbD = document.getElementById('sbD');
+      const sbTangents = document.getElementById('sbTangents');
+      let sbState = { R: 4, R2: 2, d: 5, showTangents: false, dragging: false };
+
+      function drawSandbox() {
+        const sw = sbCanvas.width, sh = sbCanvas.height;
+        sbCtx.clearRect(0, 0, sw, sh);
+        sbCtx.fillStyle = '#f8fafc';
+        sbCtx.fillRect(0, 0, sw, sh);
+
+        // Lưới nền
+        sbCtx.strokeStyle = 'rgba(37,99,235,0.08)';
+        sbCtx.lineWidth = 1;
+        for (let x = 0; x <= sw; x += 30) { sbCtx.beginPath(); sbCtx.moveTo(x, 0); sbCtx.lineTo(x, sh); sbCtx.stroke(); }
+        for (let y = 0; y <= sh; y += 30) { sbCtx.beginPath(); sbCtx.moveTo(0, y); sbCtx.lineTo(sw, y); sbCtx.stroke(); }
+
+        const sc = 26, ox = 250, oy = sh / 2;
+        const o2x = ox + sbState.d * sc;
+
+        // Trục nối tâm
+        sbCtx.strokeStyle = COLORS.crimson; sbCtx.lineWidth = 2;
+        sbCtx.setLineDash([6, 5]);
+        sbCtx.beginPath(); sbCtx.moveTo(20, oy); sbCtx.lineTo(sw - 20, oy); sbCtx.stroke();
+        sbCtx.setLineDash([]);
+
+        if (sbState.showTangents) {
+          drawCommonTangents(sbCtx, ox, oy, sbState.R * sc, o2x, oy, sbState.R2 * sc);
+        }
+
+        drawCircle(sbCtx, ox, oy, sbState.R * sc, COLORS.blue, COLORS.blueFill, 3.2);
+        drawCircle(sbCtx, o2x, oy, sbState.R2 * sc, COLORS.orange, COLORS.orangeFill, 3.2);
+
+        const big = Math.max(sbState.R, sbState.R2);
+        const small = Math.min(sbState.R, sbState.R2);
+        const sum = big + small, diff = big - small, d = sbState.d;
+
+        let name = '', pts = 0, tang = 0, extra = '';
+        if (d > sum + 0.05) { name = 'Ở ngoài nhau'; pts = 0; tang = 4; }
+        else if (Math.abs(d - sum) <= 0.05) {
+          name = 'Tiếp xúc ngoài'; pts = 1; tang = 3;
+          drawPoint(sbCtx, ox + sbState.R * sc, oy, COLORS.emerald, 'T', -18);
+        } else if (d > diff + 0.05) {
+          name = 'Cắt nhau'; pts = 2; tang = 2;
+          const xInt = (sbState.R * sbState.R - sbState.R2 * sbState.R2 + d * d) / (2 * d);
+          const yInt = Math.sqrt(Math.max(0, sbState.R * sbState.R - xInt * xInt));
+          const px = ox + xInt * sc;
+          sbCtx.strokeStyle = COLORS.purple; sbCtx.lineWidth = 3;
+          sbCtx.beginPath(); sbCtx.moveTo(px, oy - yInt * sc); sbCtx.lineTo(px, oy + yInt * sc); sbCtx.stroke();
+          sbCtx.strokeStyle = COLORS.ink; sbCtx.lineWidth = 1.8;
+          sbCtx.strokeRect(px, oy - 10, 10, 10);
+          drawPoint(sbCtx, px, oy - yInt * sc, COLORS.emerald, 'A', -16);
+          drawPoint(sbCtx, px, oy + yInt * sc, COLORS.emerald, 'B', 18);
+          drawPoint(sbCtx, px, oy, COLORS.crimson, 'H', 16);
+          extra = `<br>OH = ${Math.abs(xInt).toFixed(2)} cm • AH = ${yInt.toFixed(2)} cm • AB = ${(2 * yInt).toFixed(2)} cm`;
+        } else if (Math.abs(d - diff) <= 0.05 && d > 0.05) {
+          name = 'Tiếp xúc trong'; pts = 1; tang = 1;
+          drawPoint(sbCtx, ox + (sbState.R >= sbState.R2 ? sbState.R : -sbState.R) * sc, oy, COLORS.emerald, 'T', -18);
+        } else if (d < 0.05 && diff > 0.05) {
+          name = 'Đồng tâm (đặc biệt)'; pts = 0; tang = 0;
+        } else {
+          name = 'Đựng nhau'; pts = 0; tang = 0;
+        }
+
+        drawPoint(sbCtx, ox, oy, COLORS.blue, 'O', 20);
+        drawPoint(sbCtx, o2x, oy, COLORS.orange, d < 0.08 ? "O≡O'" : "O'", -20);
+
+        document.getElementById('sbRVal').textContent = `${sbState.R.toFixed(1)} cm`;
+        document.getElementById('sbR2Val').textContent = `${sbState.R2.toFixed(1)} cm`;
+        document.getElementById('sbDVal').textContent = `${sbState.d.toFixed(1)} cm`;
+        document.getElementById('sbCaseName').textContent = name;
+        document.getElementById('sbDetails').innerHTML =
+          `Điểm chung: <strong>${pts}</strong> • Tiếp tuyến chung: <strong>${tang}</strong><br>` +
+          `R−R' = ${diff.toFixed(1)} • OO' = ${d.toFixed(1)} • R+R' = ${sum.toFixed(1)}${extra}`;
+      }
+
+      document.getElementById('btnOpenSandbox').addEventListener('click', () => {
+        openModal('sandboxModal');
+        drawSandbox();
+      });
+      sbR.addEventListener('input', e => { sbState.R = parseFloat(e.target.value); drawSandbox(); });
+      sbR2.addEventListener('input', e => { sbState.R2 = parseFloat(e.target.value); drawSandbox(); });
+      sbD.addEventListener('input', e => { sbState.d = parseFloat(e.target.value); drawSandbox(); });
+      sbTangents.addEventListener('change', e => { sbState.showTangents = e.target.checked; drawSandbox(); });
+
+      document.querySelectorAll('[data-snap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sum = sbState.R + sbState.R2;
+          const diff = Math.abs(sbState.R - sbState.R2);
+          const type = btn.dataset.snap;
+          if (type === 'outside') sbState.d = Math.min(16, +(sum + 2).toFixed(1));
+          else if (type === 'ext') sbState.d = +sum.toFixed(1);
+          else if (type === 'intersect') sbState.d = +((sum + diff) / 2).toFixed(1);
+          else if (type === 'int') sbState.d = +diff.toFixed(1);
+          else if (type === 'inside') sbState.d = +(Math.max(0.4, diff / 2)).toFixed(1);
+          else if (type === 'concentric') sbState.d = 0;
+          sbD.value = sbState.d;
+          drawSandbox();
+        });
+      });
+
+      function updateDrag(clientX) {
+        const rect = sbCanvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (sbCanvas.width / rect.width);
+        let d = (x - 250) / 26;
+        d = clamp(d, 0, 16);
+        const sum = sbState.R + sbState.R2, diff = Math.abs(sbState.R - sbState.R2);
+        if (Math.abs(d - sum) < 0.25) d = sum;
+        else if (Math.abs(d - diff) < 0.25) d = diff;
+        else if (d < 0.2) d = 0;
+        sbState.d = +d.toFixed(1);
+        sbD.value = sbState.d;
+        drawSandbox();
+      }
+      sbCanvas.addEventListener('pointerdown', e => { sbState.dragging = true; sbCanvas.setPointerCapture(e.pointerId); updateDrag(e.clientX); });
+      sbCanvas.addEventListener('pointermove', e => { if (sbState.dragging) updateDrag(e.clientX); });
+      sbCanvas.addEventListener('pointerup', () => { sbState.dragging = false; });
+
+      // ============================================================
+      // 9. TRẮC NGHIỆM NHANH (4 CÂU)
+      // ============================================================
+      const QUIZ = [
+        {
+          q: "Câu 1: Cho (O; 5 cm), (O'; 3 cm) và OO' = 8 cm. Vị trí tương đối của hai đường tròn là:",
+          opts: ['A. Cắt nhau', 'B. Tiếp xúc ngoài', 'C. Tiếp xúc trong', 'D. Ở ngoài nhau'],
+          ans: 1,
+          exp: "Giải thích: R + R' = 5 + 3 = 8 cm = OO' nên hai đường tròn tiếp xúc ngoài."
+        },
+        {
+          q: "Câu 2: Cho (O; 7 cm), (O'; 4 cm) và OO' = 2 cm. Số điểm chung của hai đường tròn là:",
+          opts: ['A. 0 điểm chung', 'B. 1 điểm chung', 'C. 2 điểm chung', 'D. Vô số điểm chung'],
+          ans: 0,
+          exp: "Giải thích: OO' = 2 < 7 − 4 = 3 = R − R' nên (O) đựng (O'), không có điểm chung."
+        },
+        {
+          q: "Câu 3: Hai đường tròn (O; 6 cm) và (O'; 4 cm) cắt nhau khi độ dài OO' thỏa mãn:",
+          opts: ["A. OO' > 10 cm", "B. OO' < 2 cm", "C. 2 cm < OO' < 10 cm", "D. 2 cm ≤ OO' ≤ 10 cm"],
+          ans: 2,
+          exp: "Giải thích: R − R' = 2 cm và R + R' = 10 cm nên cắt nhau khi 2 cm < OO' < 10 cm."
+        },
+        {
+          q: "Câu 4: Hai đường tròn (O; R) và (O'; R') với R > R' và OO' = 0 gọi là:",
+          opts: ['A. Tiếp xúc trong', 'B. Đồng tâm', 'C. Cắt nhau', 'D. Trùng nhau'],
+          ans: 1,
+          exp: "Giải thích: Hai đường tròn có tâm trùng nhau (OO' = 0) và bán kính khác nhau gọi là hai đường tròn đồng tâm."
+        }
+      ];
+
+      let quizAnswered = {};
+      function renderQuiz() {
+        const list = document.getElementById('quizList');
+        list.innerHTML = '';
+        let score = 0;
+        QUIZ.forEach((item, qi) => {
+          const picked = quizAnswered[qi];
+          if (picked === item.ans) score++;
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.innerHTML = `<div class="quiz-q">${item.q}</div>`;
+          const opts = document.createElement('div');
+          opts.className = 'quiz-opts';
+          item.opts.forEach((opt, oi) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            btn.textContent = opt;
+            if (picked !== undefined) {
+              btn.disabled = true;
+              if (oi === item.ans) btn.classList.add('correct');
+              else if (oi === picked) btn.classList.add('wrong');
+            }
+            btn.addEventListener('click', () => {
+              quizAnswered[qi] = oi;
+              renderQuiz();
+            });
+            opts.appendChild(btn);
+          });
+          div.appendChild(opts);
+          const exp = document.createElement('div');
+          exp.className = 'quiz-exp' + (picked !== undefined ? ' show' : '');
+          exp.textContent = item.exp;
+          div.appendChild(exp);
+          list.appendChild(div);
+        });
+        document.getElementById('quizScore').textContent = `Điểm: ${score} / ${QUIZ.length}`;
+      }
+
+      document.getElementById('btnOpenQuiz').addEventListener('click', () => {
+        openModal('quizModal');
+        renderQuiz();
+      });
+      document.getElementById('btnResetQuiz').addEventListener('click', () => {
+        quizAnswered = {};
+        renderQuiz();
+      });
+
+      // Khởi tạo frame đầu tiên
+      render(0);
+    })();
+  </script>
+</body>
+</html>
